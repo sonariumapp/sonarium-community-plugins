@@ -1,0 +1,15 @@
+{
+  "name": "nuclear-plugin-my-plugin",
+  "version": "0.1.0",
+  "description": "What this plugin does in one sentence.",
+  "author": "your-name",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "index.ts",
+  "nuclear": {
+    "displayName": "My Plugin",
+    "categories": ["metadata"],
+    "tags": ["example"],
+    "permissions": []
+  }
+}

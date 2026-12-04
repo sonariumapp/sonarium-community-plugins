@@ -1,0 +1,15 @@
+{
+  "name": "nuclear-plugin-hello-world",
+  "version": "0.1.0",
+  "description": "Minimal Sonarium plugin used as a working example.",
+  "author": "sonarium",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "index.ts",
+  "nuclear": {
+    "displayName": "Hello World",
+    "categories": ["other"],
+    "tags": ["example"],
+    "permissions": []
+  }
+}

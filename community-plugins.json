@@ -1,0 +1,28 @@
+{
+  "$schema": "./schema/community-plugins.schema.json",
+  "version": 1,
+  "plugins": [
+    {
+      "id": "nuclear-plugin-hello-world",
+      "name": "Hello World",
+      "description": "Minimal Sonarium plugin used as a working example.",
+      "author": "sonarium",
+      "repo": "sonariumapp/sonarium-community-plugins",
+      "category": "other",
+      "categories": [
+        "other"
+      ],
+      "tags": [
+        "example"
+      ],
+      "version": "0.1.0",
+      "downloadUrl": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
+      "sha256": "dd27458dcc7e31c1fa3dc6f79b8297b0c0606ff54bd6e2ed8024a0fcaf14d448",
+      "platforms": [
+        "desktop",
+        "android"
+      ],
+      "addedAt": "2026-12-04T22:24:18.323Z"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sonarium community plugin registry",
+  "type": "object",
+  "required": ["version", "plugins"],
+  "properties": {
+    "version": { "type": "number" },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "name", "description", "author", "repo", "categories",
+          "version", "downloadUrl", "sha256", "addedAt", "platforms"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "author": { "type": "string" },
+          "repo": { "type": "string" },
+          "category": { "type": "string" },
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "version": { "type": "string" },
+          "downloadUrl": { "type": "string" },
+          "sha256": { "type": "string" },
+          "addedAt": { "type": "string" },
+          "platforms": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

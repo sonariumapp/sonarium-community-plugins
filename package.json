@@ -1,0 +1,19 @@
+{
+  "name": "sonarium-community-plugins",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Community plugins for Sonarium, validated and packaged for the Android app.",
+  "scripts": {
+    "new": "node scripts/new-plugin.mjs",
+    "validate": "node scripts/validate.mjs",
+    "build": "node scripts/build-registry.mjs",
+    "check": "npm run validate && node scripts/build-registry.mjs --check"
+  },
+  "devDependencies": {
+    "@nuclearplayer/plugin-sdk": "^2.10.0",
+    "esbuild": "^0.25.0",
+    "fflate": "^0.8.3",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,20 @@
+# contributing
+
+1. Fork the repo.
+2. Run `npm install`.
+3. Scaffold with `npm run new -- --id=... --name=... --author=... --description=... --category=...`
+4. Add the plugin source under `submissions/<id>/`.
+5. Run `npm run validate`.
+6. Open a PR with a short description of what the plugin does, which provider
+   it registers, and which network hosts it talks to.
+
+Keep the diff focused. Do not commit `node_modules`, editor files or generated
+zips; CI builds and commits `dist/` and `community-plugins.json` on main.
+
+## review expectations
+
+- the plugin must use `api.Http.fetch` for network access
+- no native Tauri APIs, Node built-ins, `eval`, cookies or web storage
+- permissions must match what the code actually does
+- custom views must fit a 392 px Android viewport
+- no analytics, tracking or hidden background requests

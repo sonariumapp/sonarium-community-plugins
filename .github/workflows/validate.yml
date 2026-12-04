@@ -1,0 +1,43 @@
+name: Validate community plugins
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Validate submissions
+        run: npm run validate
+
+      - name: Build registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run build
+
+      - name: Commit generated artifacts
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -z "$(git status --porcelain dist community-plugins.json)" ]; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git config user.name "sonarium-plugins-bot"
+          git config user.email "sonarium-plugins-bot@users.noreply.github.com"
+          git add dist community-plugins.json
+          git commit -m "chore: build community plugins"
+          git push
