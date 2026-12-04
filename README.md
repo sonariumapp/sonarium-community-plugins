@@ -70,6 +70,13 @@ then filters by `platforms` and shows the plugin like any other store entry.
 - entry/zip size limits
 - SHA-256 of the exact zip
 
+## routes
+
+Accepted plugins stay in this repo and are merged into
+`sonariumapp/sonarium-plugins`, which is the registry the app reads. Accepted
+themes go through `sonariumapp/sonarium-community-themes` and are imported into
+`sonariumapp/sonarium-themes`.
+
 ## security
 
 Plugins run inside the Sonarium host with the capabilities the host exposes.
