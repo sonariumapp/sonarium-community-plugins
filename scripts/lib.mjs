@@ -10,7 +10,7 @@ export const SUBMISSIONS_DIR = join(ROOT, 'submissions');
 export const DIST_DIR = join(ROOT, 'dist');
 export const REGISTRY_FILE = join(ROOT, 'community-plugins.json');
 export const RAW_BASE =
-  'https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main';
+  'https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=';
 
 export const CATEGORIES = new Set([
   'streaming',
@@ -209,7 +209,7 @@ export const registryEntry = (id, manifest, sha256) => ({
   categories: manifest.nuclear.categories,
   tags: manifest.nuclear.tags ?? [],
   version: manifest.version,
-  downloadUrl: `${RAW_BASE}/dist/${id}/${manifest.version}/plugin.zip`,
+  downloadUrl: `${RAW_BASE}dist/${id}/${manifest.version}/plugin.zip`,
   sha256,
   platforms: ['desktop', 'android'],
 });
