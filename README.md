@@ -1,6 +1,6 @@
 # sonarium-community-plugins
 
-Community plugins for [Sonarium](https://github.com/sonariumapp/sonarium), built
+Community plugins for [Sonarium](https://git.cafe/sonariumapp/sonarium), built
 and checked here so they can be listed in the app's plugin store.
 
 This repo is a **source + validation** repo, not a free-for-all registry. A
