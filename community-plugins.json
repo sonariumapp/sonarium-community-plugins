@@ -16,7 +16,7 @@
         "example"
       ],
       "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
+      "downloadUrl": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
       "sha256": "090215a6431995b4b6b20e4b0dff624ba264dac5957f6e2c1e30d95cc3b6fe96",
       "platforms": [
         "desktop",
