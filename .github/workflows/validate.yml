@@ -23,8 +23,9 @@ jobs:
       - run: npm ci
 
       - name: Validate submissions
+        if: github.event_name != 'push'
         run: npm run validate
 
-      - name: Check generated registry
+      - name: Validate and check the generated registry
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: npm run check
