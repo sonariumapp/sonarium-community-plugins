@@ -1,5 +1,5 @@
 {
-  "name": "nuclear-plugin-spotify-public-sync",
+  "name": "sonarium-plugin-spotify-public-sync",
   "version": "0.1.0",
   "description": "Import and sync public Spotify playlists into Sonarium without OAuth or accounts.",
   "author": "ivan-petrovich1",
@@ -8,8 +8,16 @@
   "main": "index.ts",
   "nuclear": {
     "displayName": "Spotify Public Playlist Sync",
-    "categories": ["playlists"],
-    "tags": ["example"],
-    "permissions": []
+    "categories": [
+      "playlists"
+    ],
+    "tags": [
+      "spotify",
+      "playlists"
+    ],
+    "permissions": [
+      "network:open.spotify.com,api-partner.spotify.com",
+      "playlists"
+    ]
   }
 }

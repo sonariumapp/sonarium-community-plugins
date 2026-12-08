@@ -22,8 +22,9 @@ export const CATEGORIES = new Set([
   'discovery',
   'other',
 ]);
-export const PERMISSIONS = new Set(['network']);
-export const PLUGIN_ID = /^nuclear-plugin-[a-z0-9][a-z0-9-]*$/;
+export const PERMISSIONS = new Set(['network', 'library', 'history', 'favorites', 'playlists', 'downloads', 'storage', 'credentials', 'shell']);
+const isPermission = (permission) => PERMISSIONS.has(permission) || /^network:[a-z0-9.*,-]+$/.test(permission);
+export const PLUGIN_ID = /^(?:nuclear|sonarium)-plugin-[a-z0-9][a-z0-9-]*$/;
 export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 const FORBIDDEN = [
@@ -99,7 +100,7 @@ export const validateManifest = (id, manifest, dir) => {
     }
   }
   for (const permission of nuclear.permissions ?? []) {
-    if (!PERMISSIONS.has(permission)) {
+    if (!isPermission(permission)) {
       fail(`unknown permission "${permission}"`);
     }
   }
@@ -211,5 +212,5 @@ export const registryEntry = (id, manifest, sha256) => ({
   version: manifest.version,
   downloadUrl: `${RAW_BASE}dist/${id}/${manifest.version}/plugin.zip`,
   sha256,
-  platforms: ['desktop', 'android'],
+  platforms: manifest.nuclear.platforms ?? ['desktop', 'android'],
 });

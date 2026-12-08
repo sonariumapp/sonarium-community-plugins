@@ -1,4 +1,4 @@
-// submissions/nuclear-plugin-spotify-public-sync/index.ts
+// submissions/sonarium-plugin-spotify-public-sync/index.ts
 import React from "react";
 var MOBILE_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
 var PATHFINDER_V2_URL = "https://api-partner.spotify.com/pathfinder/v2/query";

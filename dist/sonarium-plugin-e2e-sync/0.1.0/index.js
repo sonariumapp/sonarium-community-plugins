@@ -1,4 +1,4 @@
-// submissions/nuclear-plugin-e2e-sync/index.ts
+// submissions/sonarium-plugin-e2e-sync/index.ts
 import React from "react";
 var ENVELOPE_VERSION = 1;
 var ALG = "AES-256-GCM";

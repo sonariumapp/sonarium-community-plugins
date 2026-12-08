@@ -3,28 +3,6 @@
   "version": 1,
   "plugins": [
     {
-      "id": "nuclear-plugin-e2e-sync",
-      "name": "E2E Encrypted Sync",
-      "description": "End-to-end encrypted (AES-256-GCM) playlist and favorites sync for Sonarium.",
-      "author": "ivan-petrovich1",
-      "repo": "sonariumapp/sonarium-community-plugins",
-      "category": "playlists",
-      "categories": [
-        "playlists"
-      ],
-      "tags": [
-        "example"
-      ],
-      "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "b4f9553b0ac3eb02170ecc4d269dd57f37cd35cc22efc2ab528d80ccfae2f355",
-      "platforms": [
-        "desktop",
-        "android"
-      ],
-      "addedAt": "2026-12-08T22:38:22.002Z"
-    },
-    {
       "id": "nuclear-plugin-hello-world",
       "name": "Hello World",
       "description": "Minimal Sonarium plugin used as a working example.",
@@ -39,7 +17,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
-      "sha256": "e1584a746d4c27e94df51a5e9a567d2c346442826c76738de77690e905947fb2",
+      "sha256": "dd27458dcc7e31c1fa3dc6f79b8297b0c0606ff54bd6e2ed8024a0fcaf14d448",
       "platforms": [
         "desktop",
         "android"
@@ -47,7 +25,29 @@
       "addedAt": "2026-12-04T22:24:18.323Z"
     },
     {
-      "id": "nuclear-plugin-spotify-public-sync",
+      "id": "sonarium-plugin-e2e-sync",
+      "name": "E2E Encrypted Sync",
+      "description": "End-to-end encrypted (AES-256-GCM) playlist and favorites sync for Sonarium.",
+      "author": "ivan-petrovich1",
+      "repo": "sonariumapp/sonarium-community-plugins",
+      "category": "playlists",
+      "categories": [
+        "playlists"
+      ],
+      "tags": [
+        "sync",
+        "encryption"
+      ],
+      "version": "0.1.0",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
+      "sha256": "ad5af9233383e3d563f6c968c283d8837ed373f4edfc6741d805152c8565463a",
+      "platforms": [
+        "desktop"
+      ],
+      "addedAt": "2026-12-08T22:43:50.535Z"
+    },
+    {
+      "id": "sonarium-plugin-spotify-public-sync",
       "name": "Spotify Public Playlist Sync",
       "description": "Import and sync public Spotify playlists into Sonarium without OAuth or accounts.",
       "author": "ivan-petrovich1",
@@ -57,16 +57,17 @@
         "playlists"
       ],
       "tags": [
-        "example"
+        "spotify",
+        "playlists"
       ],
       "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-spotify-public-sync/0.1.0/plugin.zip",
-      "sha256": "1e3c900e266854f5541b943f68b001910e0f646d5fb488ee418ae3c6fb5f3f35",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.0/plugin.zip",
+      "sha256": "e77939fee8aa2851837d5c6ccb50a869aee23c2db12f670d25819fbf5480b594",
       "platforms": [
         "desktop",
         "android"
       ],
-      "addedAt": "2026-12-08T22:38:22.002Z"
+      "addedAt": "2026-12-08T22:43:50.535Z"
     }
   ]
 }
