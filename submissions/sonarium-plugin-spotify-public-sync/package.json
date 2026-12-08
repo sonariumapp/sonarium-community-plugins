@@ -18,6 +18,10 @@
     "permissions": [
       "network:open.spotify.com,api-partner.spotify.com",
       "playlists"
-    ]
+    ],
+    "icon": {
+      "type": "link",
+      "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-spotify-public-sync/assets/icon.svg"
+    }
   }
 }

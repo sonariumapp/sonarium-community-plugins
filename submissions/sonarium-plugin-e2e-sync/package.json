@@ -22,6 +22,10 @@
     ],
     "platforms": [
       "desktop"
-    ]
+    ],
+    "icon": {
+      "type": "link",
+      "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-e2e-sync/assets/icon.svg"
+    }
   }
 }
