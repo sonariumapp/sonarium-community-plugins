@@ -203,6 +203,7 @@ export const buildPlugin = async (id, dir, outDir) => {
 export const registryEntry = (id, manifest, sha256) => ({
   id,
   name: manifest.nuclear.displayName,
+  icon: manifest.nuclear.icon,
   description: manifest.description,
   author: authorName(manifest.author),
   repo: 'sonariumapp/sonarium-community-plugins',

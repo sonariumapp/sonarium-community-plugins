@@ -27,6 +27,10 @@
     {
       "id": "sonarium-plugin-e2e-sync",
       "name": "E2E Encrypted Sync",
+      "icon": {
+        "type": "link",
+        "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-e2e-sync/assets/icon.svg"
+      },
       "description": "End-to-end encrypted (AES-256-GCM) playlist and favorites sync for Sonarium.",
       "author": "ivan-petrovich1",
       "repo": "sonariumapp/sonarium-community-plugins",
@@ -49,6 +53,10 @@
     {
       "id": "sonarium-plugin-spotify-public-sync",
       "name": "Spotify Public Playlist Sync",
+      "icon": {
+        "type": "link",
+        "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-spotify-public-sync/assets/icon.svg"
+      },
       "description": "Import and sync public Spotify playlists into Sonarium without OAuth or accounts.",
       "author": "ivan-petrovich1",
       "repo": "sonariumapp/sonarium-community-plugins",
