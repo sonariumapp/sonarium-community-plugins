@@ -1,0 +1,15 @@
+{
+  "name": "nuclear-plugin-e2e-sync",
+  "version": "0.1.0",
+  "description": "End-to-end encrypted (AES-256-GCM) playlist and favorites sync for Sonarium.",
+  "author": "ivan-petrovich1",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "index.ts",
+  "nuclear": {
+    "displayName": "E2E Encrypted Sync",
+    "categories": ["playlists"],
+    "tags": ["example"],
+    "permissions": []
+  }
+}
