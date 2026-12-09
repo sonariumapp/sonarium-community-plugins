@@ -17,7 +17,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
-      "sha256": "dd27458dcc7e31c1fa3dc6f79b8297b0c0606ff54bd6e2ed8024a0fcaf14d448",
+      "sha256": "b3b781dc0fdef1aea89b04f9dec2876c367edcb6988175b7a45b5b65614f18b0",
       "platforms": [
         "desktop",
         "android"
@@ -44,7 +44,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "99661c173dd8dec72fe5b4125793cb58c906ed1ba8ae431f38cd62ab99bc0ff8",
+      "sha256": "6aa30b83e28fd5b9cb264d6fe37a554405c6a214619c99d1c010883366168ecc",
       "platforms": [
         "desktop"
       ],
@@ -70,7 +70,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.0/plugin.zip",
-      "sha256": "6a8c8d69369d86eeb17f1b2dd78ef014726e287981a73d79bf5471c6781cd634",
+      "sha256": "40ab070a8535e7e8273a0725e90535c0656493da9961299f0b04195db8168250",
       "platforms": [
         "desktop",
         "android"
