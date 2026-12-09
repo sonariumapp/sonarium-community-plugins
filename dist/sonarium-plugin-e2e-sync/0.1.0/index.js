@@ -1,5 +1,39 @@
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
 // submissions/sonarium-plugin-e2e-sync/index.ts
-import React from "react";
+var index_exports = {};
+__export(index_exports, {
+  default: () => index_default
+});
+module.exports = __toCommonJS(index_exports);
+var import_react = __toESM(require("react"), 1);
 var ENVELOPE_VERSION = 1;
 var ALG = "AES-256-GCM";
 function bytesToBase64Url(bytes) {
@@ -151,12 +185,12 @@ async function mergeLibrarySnapshot(api, remote) {
 }
 function createSyncWidget(api) {
   return function E2eSyncView() {
-    const [syncKey, setSyncKey] = React.useState("");
-    const [relayUrl, setRelayUrl] = React.useState("");
-    const [relayAuth, setRelayAuth] = React.useState("");
-    const [status, setStatus] = React.useState("");
-    const [busy, setBusy] = React.useState(false);
-    React.useEffect(() => {
+    const [syncKey, setSyncKey] = import_react.default.useState("");
+    const [relayUrl, setRelayUrl] = import_react.default.useState("");
+    const [relayAuth, setRelayAuth] = import_react.default.useState("");
+    const [status, setStatus] = import_react.default.useState("");
+    const [busy, setBusy] = import_react.default.useState(false);
+    import_react.default.useEffect(() => {
       (async () => {
         let key = await api.Settings.get("syncKey");
         if (!key || typeof key !== "string" || !key.trim()) {
@@ -294,70 +328,70 @@ function createSyncWidget(api) {
       fontSize: "13px",
       fontWeight: 600
     };
-    return React.createElement(
+    return import_react.default.createElement(
       "div",
       { style: { maxWidth: "680px", margin: "0 auto", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" } },
-      React.createElement("h1", { style: { fontSize: "22px", fontWeight: 700, margin: 0 } }, "E2E Encrypted Sync"),
-      React.createElement(
+      import_react.default.createElement("h1", { style: { fontSize: "22px", fontWeight: 700, margin: 0 } }, "E2E Encrypted Sync"),
+      import_react.default.createElement(
         "p",
         { style: { margin: 0, fontSize: "13px", opacity: 0.75 } },
         "End-to-end AES-256-GCM encrypted playlist & favorites sync. Zero open ports, zero telemetry."
       ),
-      React.createElement(
+      import_react.default.createElement(
         "div",
         { style: card },
-        React.createElement("strong", null, "1. Your 256-bit Sync Key (AES-256-GCM)"),
-        React.createElement("input", {
+        import_react.default.createElement("strong", null, "1. Your 256-bit Sync Key (AES-256-GCM)"),
+        import_react.default.createElement("input", {
           type: "text",
           value: syncKey,
           onChange: (e) => void saveKey(e.target.value),
           placeholder: "256-bit base64url key",
           style: input
         }),
-        React.createElement(
+        import_react.default.createElement(
           "div",
           { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-          React.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleCopyKey }, "Copy Key"),
-          React.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleGenerateKey }, "Generate New Key")
+          import_react.default.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleCopyKey }, "Copy Key"),
+          import_react.default.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleGenerateKey }, "Generate New Key")
         )
       ),
-      React.createElement(
+      import_react.default.createElement(
         "div",
         { style: card },
-        React.createElement("strong", null, "2. Encrypted File Sync (Syncthing / USB / Drive)"),
-        React.createElement(
+        import_react.default.createElement("strong", null, "2. Encrypted File Sync (Syncthing / USB / Drive)"),
+        import_react.default.createElement(
           "div",
           { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
-          React.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleExportFile }, "Export Encrypted Snapshot"),
-          React.createElement(
+          import_react.default.createElement("button", { type: "button", style: btn, disabled: busy, onClick: handleExportFile }, "Export Encrypted Snapshot"),
+          import_react.default.createElement(
             "label",
             { style: { ...btn, display: "inline-flex", alignItems: "center" } },
             "Import & Merge Encrypted Snapshot",
-            React.createElement("input", { type: "file", accept: ".json", disabled: busy, onChange: handleImportFile, style: { display: "none" } })
+            import_react.default.createElement("input", { type: "file", accept: ".json", disabled: busy, onChange: handleImportFile, style: { display: "none" } })
           )
         )
       ),
-      React.createElement(
+      import_react.default.createElement(
         "div",
         { style: card },
-        React.createElement("strong", null, "3. Optional 2-Way HTTPS WebDAV / Relay Sync"),
-        React.createElement("input", {
+        import_react.default.createElement("strong", null, "3. Optional 2-Way HTTPS WebDAV / Relay Sync"),
+        import_react.default.createElement("input", {
           type: "url",
           value: relayUrl,
           onChange: (e) => setRelayUrl(e.target.value),
           placeholder: "https://your-webdav-or-nextcloud.example/sonarium-sync.json",
           style: input
         }),
-        React.createElement("input", {
+        import_react.default.createElement("input", {
           type: "password",
           value: relayAuth,
           onChange: (e) => setRelayAuth(e.target.value),
           placeholder: "Optional Authorization header (Bearer ... or Basic ...)",
           style: input
         }),
-        React.createElement("button", { type: "button", style: { ...btn, alignSelf: "flex-start" }, disabled: busy, onClick: handleRelaySync }, "Run 2-Way Encrypted HTTPS Sync")
+        import_react.default.createElement("button", { type: "button", style: { ...btn, alignSelf: "flex-start" }, disabled: busy, onClick: handleRelaySync }, "Run 2-Way Encrypted HTTPS Sync")
       ),
-      status ? React.createElement(
+      status ? import_react.default.createElement(
         "div",
         { style: { padding: "10px 12px", borderRadius: "8px", background: "rgba(125,227,255,0.12)", fontSize: "13px" } },
         status
@@ -429,6 +463,3 @@ var plugin = {
   }
 };
 var index_default = plugin;
-export {
-  index_default as default
-};

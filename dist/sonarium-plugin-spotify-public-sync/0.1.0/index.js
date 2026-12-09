@@ -1,5 +1,39 @@
+"use strict";
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
 // submissions/sonarium-plugin-spotify-public-sync/index.ts
-import React from "react";
+var index_exports = {};
+__export(index_exports, {
+  default: () => index_default
+});
+module.exports = __toCommonJS(index_exports);
+var import_react = __toESM(require("react"), 1);
 var MOBILE_UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
 var PATHFINDER_V2_URL = "https://api-partner.spotify.com/pathfinder/v2/query";
 var PATHFINDER_HASHES = [
@@ -226,10 +260,10 @@ async function syncSpotifyInput(api, rawInput) {
 }
 function createSpotifySyncView(api) {
   return function SpotifySyncView() {
-    const [accountInput, setAccountInput] = React.useState("");
-    const [status, setStatus] = React.useState("");
-    const [busy, setBusy] = React.useState(false);
-    React.useEffect(() => {
+    const [accountInput, setAccountInput] = import_react.default.useState("");
+    const [status, setStatus] = import_react.default.useState("");
+    const [busy, setBusy] = import_react.default.useState(false);
+    import_react.default.useEffect(() => {
       (async () => {
         const saved = await api.Settings.get("accountInput");
         if (typeof saved === "string") setAccountInput(saved);
@@ -283,33 +317,33 @@ function createSpotifySyncView(api) {
       fontWeight: 600,
       alignSelf: "flex-start"
     };
-    return React.createElement(
+    return import_react.default.createElement(
       "div",
       { style: { maxWidth: "640px", margin: "0 auto", padding: "24px", display: "flex", flexDirection: "column", gap: "16px" } },
-      React.createElement("h1", { style: { fontSize: "22px", fontWeight: 700, margin: 0 } }, "Spotify Public Playlist Sync"),
-      React.createElement(
+      import_react.default.createElement("h1", { style: { fontSize: "22px", fontWeight: 700, margin: 0 } }, "Spotify Public Playlist Sync"),
+      import_react.default.createElement(
         "p",
         { style: { margin: 0, fontSize: "13px", opacity: 0.75 } },
         "Import public Spotify playlists without logging in or sharing OAuth tokens."
       ),
-      React.createElement(
+      import_react.default.createElement(
         "div",
         { style: card },
-        React.createElement("strong", null, "Spotify Profile URL, Username, or Playlist URL"),
-        React.createElement("input", {
+        import_react.default.createElement("strong", null, "Spotify Profile URL, Username, or Playlist URL"),
+        import_react.default.createElement("input", {
           type: "text",
           value: accountInput,
           onChange: (e) => setAccountInput(e.target.value),
           placeholder: "https://open.spotify.com/user/... or https://open.spotify.com/playlist/...",
           style: input
         }),
-        React.createElement(
+        import_react.default.createElement(
           "button",
           { type: "button", style: btn, disabled: busy, onClick: handleSync },
           busy ? "Syncing..." : "Sync Public Playlists"
         )
       ),
-      status ? React.createElement(
+      status ? import_react.default.createElement(
         "div",
         { style: { padding: "10px 12px", borderRadius: "8px", background: "rgba(30,215,96,0.12)", fontSize: "13px" } },
         status
@@ -348,6 +382,3 @@ var plugin = {
   }
 };
 var index_default = plugin;
-export {
-  index_default as default
-};

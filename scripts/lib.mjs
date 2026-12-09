@@ -148,7 +148,7 @@ export const buildPlugin = async (id, dir, outDir) => {
       entryPoints: [join(dir, main)],
       outfile: outputFile,
       bundle: true,
-      format: 'esm',
+      format: 'cjs',
       platform: 'browser',
       target: 'es2022',
       logLevel: 'silent',
