@@ -1,0 +1,35 @@
+{
+  "name": "sonarium-plugin-archive-org",
+  "version": "0.1.0",
+  "description": "Stream and download public audio from the Internet Archive (archive.org).",
+  "author": "visa",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "index.ts",
+  "nuclear": {
+    "displayName": "Internet Archive",
+    "categories": [
+      "streaming",
+      "metadata"
+    ],
+    "tags": [
+      "archive.org",
+      "internet-archive",
+      "public-domain",
+      "streaming",
+      "metadata"
+    ],
+    "permissions": [
+      "network:archive.org",
+      "downloads"
+    ],
+    "platforms": [
+      "desktop",
+      "android"
+    ],
+    "icon": {
+      "type": "link",
+      "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-archive-org/assets/icon.svg"
+    }
+  }
+}

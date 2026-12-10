@@ -163,7 +163,9 @@ export const buildPlugin = async (id, dir, outDir) => {
     return { errors: [`${id}: ${error.message}`] };
   }
 
-  const zipDate = new Date('2020-01-01T00:00:00Z');
+  // Local midnight so fflate's DOS timestamp is identical in every timezone.
+  // The old UTC Date was encoded in local time and made the hashes TZ-dependent.
+  const zipDate = new Date(2020, 0, 1, 0, 0, 0);
   const files = {
     'package.json': [
       new TextEncoder().encode(

@@ -17,12 +17,43 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
-      "sha256": "b3b781dc0fdef1aea89b04f9dec2876c367edcb6988175b7a45b5b65614f18b0",
+      "sha256": "7e7eca45090ffdc6e13d7abd5e60e8f44c4e7cc5697a6155ed8744864ac3b622",
       "platforms": [
         "desktop",
         "android"
       ],
       "addedAt": "2026-12-04T22:24:18.323Z"
+    },
+    {
+      "id": "sonarium-plugin-archive-org",
+      "name": "Internet Archive",
+      "icon": {
+        "type": "link",
+        "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-archive-org/assets/icon.svg"
+      },
+      "description": "Stream and download public audio from the Internet Archive (archive.org).",
+      "author": "visa",
+      "repo": "sonariumapp/sonarium-community-plugins",
+      "category": "streaming",
+      "categories": [
+        "streaming",
+        "metadata"
+      ],
+      "tags": [
+        "archive.org",
+        "internet-archive",
+        "public-domain",
+        "streaming",
+        "metadata"
+      ],
+      "version": "0.1.0",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-archive-org/0.1.0/plugin.zip",
+      "sha256": "503fc9a40daf42177a69bb36d250eff1735a7d0d4a56be4842249c3a8e1ab439",
+      "platforms": [
+        "desktop",
+        "android"
+      ],
+      "addedAt": "2026-12-10T19:36:07.113Z"
     },
     {
       "id": "sonarium-plugin-e2e-sync",
@@ -44,7 +75,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "6aa30b83e28fd5b9cb264d6fe37a554405c6a214619c99d1c010883366168ecc",
+      "sha256": "d2f706bd8883043e1c30b1d3f070f9ca15f7f7ae1b14687812e2d1c63fadd440",
       "platforms": [
         "desktop"
       ],
@@ -70,7 +101,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.0/plugin.zip",
-      "sha256": "40ab070a8535e7e8273a0725e90535c0656493da9961299f0b04195db8168250",
+      "sha256": "42a2d916111a232cf6a8da8de9d80ec121f938a796498b55ff571c048d9bbaea",
       "platforms": [
         "desktop",
         "android"
