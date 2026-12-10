@@ -2,7 +2,7 @@
   "name": "sonarium-plugin-archive-org",
   "version": "0.1.0",
   "description": "Stream and download public audio from the Internet Archive (archive.org).",
-  "author": "visa",
+  "author": "Sonarium",
   "license": "AGPL-3.0-only",
   "type": "module",
   "main": "index.ts",

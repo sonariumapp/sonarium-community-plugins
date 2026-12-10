@@ -6,7 +6,7 @@
       "id": "nuclear-plugin-hello-world",
       "name": "Hello World",
       "description": "Minimal Sonarium plugin used as a working example.",
-      "author": "sonarium",
+      "author": "Sonarium",
       "repo": "sonariumapp/sonarium-community-plugins",
       "category": "other",
       "categories": [
@@ -17,7 +17,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/nuclear-plugin-hello-world/0.1.0/plugin.zip",
-      "sha256": "7e7eca45090ffdc6e13d7abd5e60e8f44c4e7cc5697a6155ed8744864ac3b622",
+      "sha256": "c6618144f9c4b2d69b8cfdc8a5927a0b666798ff506fb4f720321900e43585e7",
       "platforms": [
         "desktop",
         "android"
@@ -32,7 +32,7 @@
         "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-archive-org/assets/icon.svg"
       },
       "description": "Stream and download public audio from the Internet Archive (archive.org).",
-      "author": "visa",
+      "author": "Sonarium",
       "repo": "sonariumapp/sonarium-community-plugins",
       "category": "streaming",
       "categories": [
@@ -48,7 +48,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-archive-org/0.1.0/plugin.zip",
-      "sha256": "503fc9a40daf42177a69bb36d250eff1735a7d0d4a56be4842249c3a8e1ab439",
+      "sha256": "175288a626b3353eff96a8b110423d4147a49e3eb509ed6442541a7672634092",
       "platforms": [
         "desktop",
         "android"
@@ -63,7 +63,7 @@
         "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-e2e-sync/assets/icon.svg"
       },
       "description": "End-to-end encrypted (AES-256-GCM) playlist and favorites sync for Sonarium.",
-      "author": "ivan-petrovich1",
+      "author": "Sonarium",
       "repo": "sonariumapp/sonarium-community-plugins",
       "category": "playlists",
       "categories": [
@@ -75,7 +75,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "d2f706bd8883043e1c30b1d3f070f9ca15f7f7ae1b14687812e2d1c63fadd440",
+      "sha256": "4753b2b106301c46aad7431442852fddacb970be27b395395e0199254394d28b",
       "platforms": [
         "desktop"
       ],
@@ -89,7 +89,7 @@
         "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-spotify-public-sync/assets/icon.svg"
       },
       "description": "Import and sync public Spotify playlists into Sonarium without OAuth or accounts.",
-      "author": "ivan-petrovich1",
+      "author": "Sonarium",
       "repo": "sonariumapp/sonarium-community-plugins",
       "category": "playlists",
       "categories": [
@@ -101,7 +101,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.0/plugin.zip",
-      "sha256": "42a2d916111a232cf6a8da8de9d80ec121f938a796498b55ff571c048d9bbaea",
+      "sha256": "b826aaf9ea763b3a56011031f004163f7d5dad301e13b1cdd3ab51e9786e6b79",
       "platforms": [
         "desktop",
         "android"
