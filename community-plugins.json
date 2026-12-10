@@ -40,7 +40,7 @@
         "metadata"
       ],
       "tags": [
-        "archive.org",
+        "archive-org",
         "internet-archive",
         "public-domain",
         "streaming",
@@ -48,7 +48,7 @@
       ],
       "version": "0.1.0",
       "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-archive-org/0.1.0/plugin.zip",
-      "sha256": "175288a626b3353eff96a8b110423d4147a49e3eb509ed6442541a7672634092",
+      "sha256": "6fed543c742c401bad5e17ffc52d590862b510d2487a4571d25eee47c7c6c6bc",
       "platforms": [
         "desktop",
         "android"
