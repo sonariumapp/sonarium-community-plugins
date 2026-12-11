@@ -3,6 +3,30 @@ import type { NuclearPlugin, NuclearPluginAPI } from '@nuclearplayer/plugin-sdk'
 
 const ENVELOPE_VERSION = 1;
 const ALG = 'AES-256-GCM';
+const SONARIUM_SYNC_KEY = 'e2e_sync_envelope';
+const MAX_SONARIUM_BODY_BYTES = 60 * 1024;
+
+function isAllowedApiUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.protocol === 'https:') return true;
+    if (u.protocol === 'http:') {
+      return (
+        u.hostname === 'localhost' ||
+        u.hostname === '127.0.0.1' ||
+        u.hostname === '[::1]' ||
+        u.hostname === '::1'
+      );
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function normalizeBaseUrl(raw) {
+  return raw.trim().replace(/\/+$/, '');
+}
 
 function bytesToBase64Url(bytes) {
   let bin = '';
@@ -170,6 +194,10 @@ function createSyncWidget(api) {
     const [syncKey, setSyncKey] = React.useState('');
     const [relayUrl, setRelayUrl] = React.useState('');
     const [relayAuth, setRelayAuth] = React.useState('');
+    const [sonariumUrl, setSonariumUrl] = React.useState('');
+    const [sonariumToken, setSonariumToken] = React.useState('');
+    const [pairingInput, setPairingInput] = React.useState('');
+    const [generatedCode, setGeneratedCode] = React.useState('');
     const [status, setStatus] = React.useState('');
     const [busy, setBusy] = React.useState(false);
 
@@ -183,6 +211,8 @@ function createSyncWidget(api) {
         setSyncKey(key.trim());
         setRelayUrl(String((await api.Settings.get('relayUrl')) || ''));
         setRelayAuth(String((await api.Settings.get('relayAuth')) || ''));
+        setSonariumUrl(String((await api.Settings.get('sonariumApiUrl')) || 'http://localhost:8080'));
+        setSonariumToken(String((await api.Settings.get('sonariumApiToken')) || ''));
       })().catch(() => {});
     }, []);
 
@@ -294,6 +324,142 @@ function createSyncWidget(api) {
       }
     };
 
+    const handleSonariumRegister = async (code) => {
+      const base = normalizeBaseUrl(sonariumUrl);
+      if (!isAllowedApiUrl(base)) {
+        setStatus('Enter an https:// Sonarium API URL (or http://localhost for local dev).');
+        return;
+      }
+      setBusy(true);
+      try {
+        await api.Settings.set('sonariumApiUrl', base);
+        const body = { name: 'Sonarium E2E Sync Plugin', platform: 'desktop' };
+        if (code && code.trim()) {
+          body.pairing_code = code.trim();
+        }
+        const res = await api.Http['fetch'](`${base}/v1/auth/device`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (res.status < 200 || res.status >= 300) {
+          throw new Error(`Device registration returned HTTP ${res.status}`);
+        }
+        const data = JSON.parse(res.body);
+        if (!data?.token) {
+          throw new Error('Backend did not return a device token.');
+        }
+        setSonariumToken(data.token);
+        await api.Settings.set('sonariumApiToken', data.token);
+        setPairingInput('');
+        setStatus(code ? 'Paired device with Sonarium API.' : 'Created Sonarium API account & saved device token.');
+      } catch (err) {
+        setStatus(`Sonarium API auth failed: ${err?.message || String(err)}`);
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    const handleSonariumPairingCode = async () => {
+      const base = normalizeBaseUrl(sonariumUrl);
+      const token = sonariumToken.trim();
+      if (!isAllowedApiUrl(base) || !token) {
+        setStatus('Pair or enter a Sonarium API URL and device token first.');
+        return;
+      }
+      setBusy(true);
+      try {
+        const res = await api.Http['fetch'](`${base}/v1/auth/pairing-code`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: '{}',
+        });
+        if (res.status < 200 || res.status >= 300) {
+          throw new Error(`Pairing code request returned HTTP ${res.status}`);
+        }
+        const data = JSON.parse(res.body);
+        setGeneratedCode(String(data?.code || ''));
+        setStatus(`Generated 6-digit pairing code: ${data?.code || ''}`);
+      } catch (err) {
+        setStatus(`Pairing code failed: ${err?.message || String(err)}`);
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    const handleSonariumApiSync = async () => {
+      const base = normalizeBaseUrl(sonariumUrl);
+      const token = sonariumToken.trim();
+      const key = syncKey.trim();
+      if (!isAllowedApiUrl(base)) {
+        setStatus('Enter an https:// Sonarium API URL (or http://localhost for local dev).');
+        return;
+      }
+      if (!token) {
+        setStatus('Create an account, pair with a 6-digit code, or paste a device token first.');
+        return;
+      }
+      setBusy(true);
+      try {
+        await api.Settings.set('sonariumApiUrl', base);
+        await api.Settings.set('sonariumApiToken', token);
+        const headers = { Authorization: `Bearer ${token}` };
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const getRes = await api.Http['fetch'](`${base}/v1/sync/settings`, {
+            method: 'GET',
+            headers,
+          });
+          if (getRes.status < 200 || getRes.status >= 300) {
+            throw new Error(`GET /v1/sync/settings returned HTTP ${getRes.status}`);
+          }
+          const remote = JSON.parse(getRes.body);
+          const remoteValues = remote?.values && typeof remote.values === 'object' ? remote.values : {};
+          let mergedNote = '';
+
+          if (remoteValues[SONARIUM_SYNC_KEY]) {
+            const remoteSnap = await decryptSnapshot(remoteValues[SONARIUM_SYNC_KEY], key);
+            const res = await mergeLibrarySnapshot(api, remoteSnap);
+            mergedNote = `Pulled (+${res.playlistsImported} playlists, +${res.tracksMerged} tracks, +${res.favoritesAdded} favs) & `;
+          }
+
+          const localSnap = await buildLibrarySnapshot(api);
+          const envelope = await encryptSnapshot(localSnap, key);
+          const payload = JSON.stringify({
+            base_revision: typeof remote?.revision === 'number' ? remote.revision : undefined,
+            values: { ...remoteValues, [SONARIUM_SYNC_KEY]: envelope },
+          });
+          const payloadBytes = new TextEncoder().encode(payload).length;
+          if (payloadBytes > MAX_SONARIUM_BODY_BYTES) {
+            throw new Error(
+              `Encrypted snapshot is ${Math.ceil(payloadBytes / 1024)} KiB, which exceeds the 64 KiB Sonarium API body limit. Use WebDAV or file export for large libraries.`,
+            );
+          }
+
+          const putRes = await api.Http['fetch'](`${base}/v1/sync/settings`, {
+            method: 'PUT',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: payload,
+          });
+          if (putRes.status === 409 && attempt === 0) {
+            continue;
+          }
+          if (putRes.status < 200 || putRes.status >= 300) {
+            throw new Error(`PUT /v1/sync/settings returned HTTP ${putRes.status}`);
+          }
+          setStatus(`${mergedNote}Uploaded AES-256-GCM ciphertext to Sonarium API.`);
+          return;
+        }
+      } catch (err) {
+        setStatus(`Sonarium API sync failed: ${err?.message || String(err)}`);
+      } finally {
+        setBusy(false);
+      }
+    };
+
     const card = {
       border: '1px solid rgba(255,255,255,0.12)',
       borderRadius: '12px',
@@ -387,6 +553,54 @@ function createSyncWidget(api) {
         }),
         React.createElement('button', { type: 'button', style: { ...btn, alignSelf: 'flex-start' }, disabled: busy, onClick: handleRelaySync }, 'Run 2-Way Encrypted HTTPS Sync'),
       ),
+      React.createElement(
+        'div',
+        { style: card },
+        React.createElement('strong', null, '4. Sonarium API Backend (Zero-Knowledge E2E Sync)'),
+        React.createElement('input', {
+          type: 'url',
+          value: sonariumUrl,
+          onChange: (e) => setSonariumUrl(e.target.value),
+          placeholder: 'https://your-sonarium-api.example (or http://localhost:8080)',
+          style: input,
+        }),
+        React.createElement('input', {
+          type: 'password',
+          value: sonariumToken,
+          onChange: (e) => setSonariumToken(e.target.value),
+          placeholder: 'Device bearer token (auto-filled when you create/pair below)',
+          style: input,
+        }),
+        !sonariumToken.trim()
+          ? React.createElement(
+              'div',
+              { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
+              React.createElement('button', { type: 'button', style: btn, disabled: busy, onClick: () => void handleSonariumRegister('') }, 'Create Account'),
+              React.createElement('input', {
+                type: 'text',
+                inputMode: 'numeric',
+                maxLength: 6,
+                value: pairingInput,
+                onChange: (e) => setPairingInput(e.target.value),
+                placeholder: '6-digit code',
+                style: { ...input, width: '130px' },
+              }),
+              React.createElement('button', { type: 'button', style: btn, disabled: busy || pairingInput.trim().length !== 6, onClick: () => void handleSonariumRegister(pairingInput) }, 'Pair Device'),
+            )
+          : React.createElement(
+              'div',
+              { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
+              React.createElement('button', { type: 'button', style: btn, disabled: busy, onClick: handleSonariumApiSync }, 'Run 2-Way Encrypted Sonarium API Sync'),
+              React.createElement('button', { type: 'button', style: btn, disabled: busy, onClick: handleSonariumPairingCode }, 'Generate Pairing Code'),
+            ),
+        generatedCode
+          ? React.createElement(
+              'div',
+              { style: { fontSize: '12px', fontFamily: 'monospace' } },
+              `Pairing code: ${generatedCode}`,
+            )
+          : null,
+      ),
       status
         ? React.createElement(
             'div',
@@ -428,6 +642,24 @@ const plugin: NuclearPlugin = {
           id: 'relayAuth',
           title: 'Authorization Header (Optional)',
           description: 'Optional Authorization header (e.g. Bearer ... or Basic ...) for your HTTPS endpoint.',
+          category: 'plugins',
+          kind: 'string',
+          default: '',
+          widget: { type: 'input' },
+        },
+        {
+          id: 'sonariumApiUrl',
+          title: 'Sonarium API Backend URL (Optional)',
+          description: 'Base URL of your Sonarium API backend (https:// or http://localhost:8080). Stores only AES-256-GCM ciphertext.',
+          category: 'plugins',
+          kind: 'string',
+          default: 'http://localhost:8080',
+          widget: { type: 'input' },
+        },
+        {
+          id: 'sonariumApiToken',
+          title: 'Sonarium API Device Token (Optional)',
+          description: 'Bearer device token for your Sonarium API backend.',
           category: 'plugins',
           kind: 'string',
           default: '',

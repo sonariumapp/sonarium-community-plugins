@@ -73,9 +73,9 @@
         "sync",
         "encryption"
       ],
-      "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "4753b2b106301c46aad7431442852fddacb970be27b395395e0199254394d28b",
+      "version": "0.2.0",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.2.0/plugin.zip",
+      "sha256": "a661a76ce342db87b541a07f4cbe08f41773098891f509cbb7ba3f7e5db6940e",
       "platforms": [
         "desktop"
       ],
