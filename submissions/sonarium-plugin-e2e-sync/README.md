@@ -4,7 +4,7 @@ Zero-knowledge, end-to-end encrypted (`AES-256-GCM`) library sync plugin for **S
 
 ## Security Model
 - **Cipher:** Web Crypto `AES-256-GCM` with a 256-bit random key (`crypto.getRandomValues`) and a fresh random 96-bit IV on every export/upload.
-- **Zero-knowledge:** Any synced file or optional `https://` WebDAV/Nextcloud/S3 endpoint only ever receives authenticated ciphertext (`{ v: 1, alg: "AES-256-GCM", iv, ct }`).
+- **Zero-knowledge:** Any synced file, optional `https://` WebDAV/Nextcloud/S3 endpoint, or optional **Sonarium API backend** (`/v1/sync/settings`) only ever receives authenticated ciphertext (`{ v: 1, alg: "AES-256-GCM", iv, ct }`).
 - **Tamper & wrong-key detection:** `AES-GCM` authentication tags reject any modified payload or mismatched key before merging.
 - **Safe 2-way merge:** Playlists, tracks, and favorites are union-merged without overwriting existing items.
 
