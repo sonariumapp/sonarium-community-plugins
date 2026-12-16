@@ -15,6 +15,8 @@ zips; CI builds and commits `dist/` and `community-plugins.json` on main.
 
 - the plugin must use `api.Http.fetch` for network access
 - no native Tauri APIs, Node built-ins, `eval`, cookies or web storage
-- permissions must match what the code actually does
+- permissions must match what the code actually does; declare only the
+  capabilities used, or `["none"]` for default-deny (empty is legacy full
+  access)
 - custom views must fit a 392 px Android viewport
 - no analytics, tracking or hidden background requests

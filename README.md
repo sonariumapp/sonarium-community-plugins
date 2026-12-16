@@ -29,8 +29,13 @@ the zip + sha256 into `dist/`.
 
 - **mobile first**: the plugin must work in the Android app, not only on the
   desktop player.
-- **declared permissions**: only `network` exists today. Use
-  `api.Http.fetch`, never raw `fetch`, `XMLHttpRequest` or `WebSocket`.
+- **declared permissions**: Sonarium enforces `nuclear.permissions` from the
+  1.0.5 tree. Supported values are `network`/`network:*`,
+  `network:host1,*.example.com`, and the domain grants `library`, `history`,
+  `favorites`, `playlists`, `downloads`, `storage`, `credentials`, `shell`.
+  Declare only what the plugin uses, or `["none"]` for default-deny; an empty
+  list is legacy full access for existing plugins. Use `api.Http.fetch`, never
+  raw `fetch`, `XMLHttpRequest` or `WebSocket`.
 - **no native access**: no `@tauri-apps/*`, Node built-ins, `eval`,
   `new Function`, `window.open`, cookies or web storage.
 - **license**: AGPL-3.0-only, GPL-3.0-only or MIT.

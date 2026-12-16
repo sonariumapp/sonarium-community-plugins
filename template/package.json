@@ -10,6 +10,6 @@
     "displayName": "My Plugin",
     "categories": ["metadata"],
     "tags": ["example"],
-    "permissions": []
+    "permissions": ["none"]
   }
 }
