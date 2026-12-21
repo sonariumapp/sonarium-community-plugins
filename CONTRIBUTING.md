@@ -20,3 +20,7 @@ zips; CI builds and commits `dist/` and `community-plugins.json` on main.
   access)
 - custom views must fit a 392 px Android viewport
 - no analytics, tracking or hidden background requests
+
+## behavior
+
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) (technical scope only, no politics, no harassment, stay neutral).
