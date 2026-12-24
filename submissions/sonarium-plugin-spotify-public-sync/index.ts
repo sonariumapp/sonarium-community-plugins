@@ -9,25 +9,34 @@ const PATHFINDER_HASHES = [
   '9c53fb83f35c6a177be88bf1b67cb080b853e86b576ed174216faa8f9164fc8f',
 ];
 
-function extractPlaylistId(input) {
+async function readResponseText(res: unknown): Promise<string> {
+  if (res && typeof (res as Response).text === 'function') {
+    return await (res as Response).text();
+  }
+  const body = (res as { body?: unknown })?.body;
+  return typeof body === 'string' ? body : '';
+}
+
+function extractPlaylistId(input: string) {
   const m = input.trim().match(/open\.spotify\.com\/playlist\/([a-zA-Z0-9]+)/i);
   if (m && m[1]) return m[1];
   const u = input.trim().match(/spotify:playlist:([a-zA-Z0-9]+)/i);
   return u && u[1] ? u[1] : null;
 }
 
-function extractUserId(input) {
+function extractUserId(input: string) {
   const trimmed = input.trim();
   if (!trimmed) return null;
   const urlMatch = trimmed.match(/open\.spotify\.com\/user\/([a-zA-Z0-9._-]+)/i);
   if (urlMatch && urlMatch[1]) return urlMatch[1];
   const uriMatch = trimmed.match(/spotify:user:([a-zA-Z0-9._-]+)/i);
   if (uriMatch && uriMatch[1]) return uriMatch[1];
-  if (/^[a-zA-Z0-9._-]{2,}$/.test(trimmed)) return trimmed;
+  const bare = trimmed.replace(/^@+/, '');
+  if (/^[a-zA-Z0-9._-]{2,}$/.test(bare)) return bare;
   return null;
 }
 
-async function fetchText(api, url) {
+async function fetchText(api: NuclearPluginAPI, url: string) {
   const res = await api.Http['fetch'](url, {
     method: 'GET',
     headers: {
@@ -36,12 +45,14 @@ async function fetchText(api, url) {
     },
   });
   if (res.status < 200 || res.status >= 400) {
-    throw new Error(`HTTP ${res.status} for ${url}`);
+    const err = new Error(`HTTP ${res.status} for ${url}`);
+    (err as Error & { status?: number }).status = res.status;
+    throw err;
   }
-  return res.body;
+  return await readResponseText(res);
 }
 
-function parseEmbedData(html) {
+function parseEmbedData(html: string) {
   const m = html.match(/<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/i);
   if (!m || !m[1]) return null;
   try {
@@ -51,10 +62,10 @@ function parseEmbedData(html) {
   }
 }
 
-async function fetchPathfinderTracks(api, playlistId, accessToken, fallbackCover) {
+async function fetchPathfinderTracks(api: NuclearPluginAPI, playlistId: string, accessToken: string | undefined, fallbackCover: string | undefined) {
   if (!accessToken) return null;
-  const collected = [];
-  let workingHash = null;
+  const collected: any[] = [];
+  let workingHash: string | null = null;
   let totalCount = 0;
   let offset = 0;
 
@@ -74,7 +85,7 @@ async function fetchPathfinderTracks(api, playlistId, accessToken, fallbackCover
         }),
       });
       if (res.status < 200 || res.status >= 300) continue;
-      const parsed = JSON.parse(res.body);
+      const parsed = JSON.parse(await readResponseText(res));
       const content = parsed?.data?.playlistV2?.content;
       if (!content || !Array.isArray(content.items)) continue;
       workingHash = hash;
@@ -83,12 +94,12 @@ async function fetchPathfinderTracks(api, playlistId, accessToken, fallbackCover
         const d = item?.itemV2?.data;
         if (!d?.name) { offset++; continue; }
         const artists = (d.artists?.items || [])
-          .map((a, idx) => ({
+          .map((a: any, idx: number) => ({
             name: (a?.profile?.name || '').trim(),
             roles: [],
             source: { provider: 'spotify-sync', id: a?.uri || `${playlistId}:a:${offset}:${idx}` },
           }))
-          .filter((a) => a.name);
+          .filter((a: any) => a.name);
         collected.push({
           title: d.name,
           artists: artists.length ? artists : [{ name: 'Unknown Artist', roles: [], source: { provider: 'spotify-sync', id: `${playlistId}:a:${offset}:0` } }],
@@ -125,22 +136,26 @@ async function fetchPathfinderTracks(api, playlistId, accessToken, fallbackCover
         }),
       });
       if (res.status < 200 || res.status >= 300) break;
-      const items = JSON.parse(res.body)?.data?.playlistV2?.content?.items;
+      const items = JSON.parse(await readResponseText(res))?.data?.playlistV2?.content?.items;
       if (!Array.isArray(items) || items.length === 0) break;
       for (const item of items) {
         const d = item?.itemV2?.data;
         if (!d?.name) { offset++; continue; }
         const artists = (d.artists?.items || [])
-          .map((a, idx) => ({
+          .map((a: any, idx: number) => ({
             name: (a?.profile?.name || '').trim(),
             roles: [],
             source: { provider: 'spotify-sync', id: a?.uri || `${playlistId}:a:${offset}:${idx}` },
           }))
-          .filter((a) => a.name);
+          .filter((a: any) => a.name);
         collected.push({
           title: d.name,
           artists: artists.length ? artists : [{ name: 'Unknown Artist', roles: [], source: { provider: 'spotify-sync', id: `${playlistId}:a:${offset}:0` } }],
+          album: d.albumOfTrack?.name
+            ? { title: d.albumOfTrack.name, source: { provider: 'spotify-sync', id: d.albumOfTrack.uri || `${playlistId}:al:${offset}` } }
+            : undefined,
           durationMs: typeof d.trackDuration?.totalMilliseconds === 'number' ? d.trackDuration.totalMilliseconds : undefined,
+          artwork: fallbackCover ? { items: [{ url: fallbackCover, purpose: 'thumbnail' }] } : undefined,
           source: { provider: 'spotify-sync', id: d.uri || `spotify:playlist:${playlistId}:t:${offset}` },
         });
         offset++;
@@ -152,7 +167,7 @@ async function fetchPathfinderTracks(api, playlistId, accessToken, fallbackCover
   return collected;
 }
 
-async function fetchPublicPlaylist(api, playlistId) {
+async function fetchPublicPlaylist(api: NuclearPluginAPI, playlistId: string) {
   const html = await fetchText(api, `https://open.spotify.com/embed/playlist/${encodeURIComponent(playlistId)}`);
   const nextData = parseEmbedData(html);
   const state = nextData?.props?.pageProps?.state;
@@ -165,12 +180,12 @@ async function fetchPublicPlaylist(api, playlistId) {
 
   let tracks = await fetchPathfinderTracks(api, playlistId, token, coverUrl);
   if (!tracks || tracks.length === 0) {
-    tracks = (entity.trackList || []).map((t, idx) => ({
+    tracks = (entity.trackList || []).map((t: any, idx: number) => ({
       title: t.title || 'Unknown Track',
       artists: (t.subtitle || 'Unknown Artist')
         .split(/,\s*/)
         .filter(Boolean)
-        .map((name, aIdx) => ({
+        .map((name: string, aIdx: number) => ({
           name,
           roles: [],
           source: { provider: 'spotify-sync', id: `${playlistId}:e:${idx}:${aIdx}` },
@@ -181,11 +196,11 @@ async function fetchPublicPlaylist(api, playlistId) {
     }));
   }
 
-  return { name: entity.name, tracks };
+  return { name: entity.name as string, tracks: tracks ?? [] };
 }
 
-async function syncSpotifyInput(api, rawInput) {
-  const playlistIds = [];
+async function syncSpotifyInput(api: NuclearPluginAPI, rawInput: string) {
+  const playlistIds: string[] = [];
   const singlePl = extractPlaylistId(rawInput);
   if (singlePl) {
     playlistIds.push(singlePl);
@@ -194,7 +209,15 @@ async function syncSpotifyInput(api, rawInput) {
     if (!userId) {
       throw new Error('Enter a public Spotify username, profile URL, or playlist URL.');
     }
-    const profileHtml = await fetchText(api, `https://open.spotify.com/user/${encodeURIComponent(userId)}`);
+    let profileHtml;
+    try {
+      profileHtml = await fetchText(api, `https://open.spotify.com/user/${encodeURIComponent(userId)}`);
+    } catch (err) {
+      if ((err as { status?: number })?.status === 404) {
+        throw new Error(`Spotify user "${userId}" was not found (HTTP 404). Double-check the profile URL or username.`);
+      }
+      throw err;
+    }
     const matches = profileHtml.matchAll(/\/playlist\/([a-zA-Z0-9]{16,32})/g);
     const seen = new Set();
     for (const m of matches) {
@@ -225,10 +248,10 @@ async function syncSpotifyInput(api, rawInput) {
       const existingPl = await api.Playlists.getPlaylist(targetId);
       const existingKeys = new Set(
         (existingPl?.items || []).map(
-          (i) => `${(i.track?.title || '').toLowerCase()}::${(i.track?.artists?.[0]?.name || '').toLowerCase()}`,
+          (i: any) => `${(i.track?.title || '').toLowerCase()}::${(i.track?.artists?.[0]?.name || '').toLowerCase()}`,
         ),
       );
-      const missing = tracks.filter((t) => {
+      const missing = tracks.filter((t: any) => {
         const k = `${t.title.toLowerCase()}::${(t.artists?.[0]?.name || '').toLowerCase()}`;
         if (existingKeys.has(k)) return false;
         existingKeys.add(k);
@@ -239,15 +262,21 @@ async function syncSpotifyInput(api, rawInput) {
         addedTracks += missing.length;
       }
       syncedPlaylists++;
-    } catch {
-      // skip private/unreadable playlist
+    } catch (err) {
+      if (singlePl) {
+        if ((err as { status?: number })?.status === 404) {
+          throw new Error(`Spotify playlist "${spId}" was not found or is private (HTTP 404).`);
+        }
+        throw err;
+      }
+      // skip private/unreadable playlist on profile sync
     }
   }
 
   return { syncedPlaylists, addedTracks };
 }
 
-function createSpotifySyncView(api) {
+function createSpotifySyncView(api: NuclearPluginAPI) {
   return function SpotifySyncView() {
     const [accountInput, setAccountInput] = React.useState('');
     const [status, setStatus] = React.useState('');
@@ -272,7 +301,7 @@ function createSpotifySyncView(api) {
         await api.Settings.set('accountInput', val);
         const res = await syncSpotifyInput(api, val);
         setStatus(`Synced ${res.syncedPlaylists} playlist(s), added ${res.addedTracks} new track(s).`);
-      } catch (err) {
+      } catch (err: any) {
         setStatus(`Sync failed: ${err?.message || String(err)}`);
       } finally {
         setBusy(false);
@@ -290,6 +319,7 @@ function createSpotifySyncView(api) {
     };
     const input = {
       width: '100%',
+      boxSizing: 'border-box',
       padding: '9px 11px',
       borderRadius: '8px',
       border: '1px solid rgba(255,255,255,0.16)',
@@ -311,7 +341,7 @@ function createSpotifySyncView(api) {
 
     return React.createElement(
       'div',
-      { style: { maxWidth: '640px', margin: '0 auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' } },
+      { style: { maxWidth: '640px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '16px', display: 'flex', flexDirection: 'column', gap: '16px', overflowWrap: 'anywhere' } },
       React.createElement('h1', { style: { fontSize: '22px', fontWeight: 700, margin: 0 } }, 'Spotify Public Playlist Sync'),
       React.createElement(
         'p',
@@ -325,7 +355,7 @@ function createSpotifySyncView(api) {
         React.createElement('input', {
           type: 'text',
           value: accountInput,
-          onChange: (e) => setAccountInput(e.target.value),
+          onChange: (e: any) => setAccountInput(e.target.value),
           placeholder: 'https://open.spotify.com/user/... or https://open.spotify.com/playlist/...',
           style: input,
         }),
@@ -358,7 +388,7 @@ const plugin: NuclearPlugin = {
           category: 'plugins',
           kind: 'string',
           default: '',
-          widget: { type: 'input' },
+          widget: { type: 'text', placeholder: 'https://open.spotify.com/user/... or playlist URL' },
         },
       ]);
     }

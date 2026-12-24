@@ -73,11 +73,12 @@
         "sync",
         "encryption"
       ],
-      "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.0/plugin.zip",
-      "sha256": "4753b2b106301c46aad7431442852fddacb970be27b395395e0199254394d28b",
+      "version": "0.1.1",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-e2e-sync/0.1.1/plugin.zip",
+      "sha256": "3805b44e6d99dc9b017d1e216ed2c888f24283ca03adcd7d304f67a39c8b689e",
       "platforms": [
-        "desktop"
+        "desktop",
+        "android"
       ],
       "addedAt": "2026-12-08T22:43:50.535Z"
     },
@@ -99,9 +100,9 @@
         "spotify",
         "playlists"
       ],
-      "version": "0.1.0",
-      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.0/plugin.zip",
-      "sha256": "b826aaf9ea763b3a56011031f004163f7d5dad301e13b1cdd3ab51e9786e6b79",
+      "version": "0.1.1",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-spotify-public-sync/0.1.1/plugin.zip",
+      "sha256": "e9ae7526cae6822cae98409741d580a89c55fa5c0b0e1a17e5c824e0769ba83a",
       "platforms": [
         "desktop",
         "android"

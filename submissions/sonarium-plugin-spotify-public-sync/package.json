@@ -1,6 +1,6 @@
 {
   "name": "sonarium-plugin-spotify-public-sync",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Import and sync public Spotify playlists into Sonarium without OAuth or accounts.",
   "author": "Sonarium",
   "license": "AGPL-3.0-only",
