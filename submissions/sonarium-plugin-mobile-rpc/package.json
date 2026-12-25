@@ -1,0 +1,37 @@
+{
+  "name": "sonarium-plugin-mobile-rpc",
+  "version": "0.2.0",
+  "description": "Sonarium Mobile RPC: Discord Rich Presence and Fluxer/Stoat custom status for Sonarium on Android.",
+  "author": "Sonarium",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "src/index.ts",
+  "nuclear": {
+    "displayName": "Sonarium Mobile RPC",
+    "categories": [
+      "other"
+    ],
+    "tags": [
+      "discord",
+      "rich-presence",
+      "presence",
+      "android",
+      "fluxer",
+      "stoat"
+    ],
+    "permissions": [
+      "discord-presence",
+      "playback",
+      "queue",
+      "history",
+      "network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat"
+    ],
+    "platforms": [
+      "android"
+    ],
+    "icon": {
+      "type": "link",
+      "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-mobile-rpc/assets/icon.svg"
+    }
+  }
+}

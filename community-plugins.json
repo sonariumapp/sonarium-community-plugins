@@ -82,6 +82,36 @@
       "addedAt": "2026-12-08T22:43:50.535Z"
     },
     {
+      "id": "sonarium-plugin-mobile-rpc",
+      "name": "Sonarium Mobile RPC",
+      "icon": {
+        "type": "link",
+        "link": "https://raw.githubusercontent.com/sonariumapp/sonarium-community-plugins/main/submissions/sonarium-plugin-mobile-rpc/assets/icon.svg"
+      },
+      "description": "Sonarium Mobile RPC: Discord Rich Presence and Fluxer/Stoat custom status for Sonarium on Android.",
+      "author": "Sonarium",
+      "repo": "sonariumapp/sonarium-community-plugins",
+      "category": "other",
+      "categories": [
+        "other"
+      ],
+      "tags": [
+        "discord",
+        "rich-presence",
+        "presence",
+        "android",
+        "fluxer",
+        "stoat"
+      ],
+      "version": "0.2.0",
+      "downloadUrl": "https://git.cafe/api/repos/sonariumapp/sonarium-community-plugins/raw?ref=main&path=dist/sonarium-plugin-mobile-rpc/0.2.0/plugin.zip",
+      "sha256": "82ae4969733e307444e6c738a2cc6952d18f97b0222d92a9fca1718d2f302e98",
+      "platforms": [
+        "android"
+      ],
+      "addedAt": "2026-12-25T22:02:20.831Z"
+    },
+    {
       "id": "sonarium-plugin-spotify-public-sync",
       "name": "Spotify Public Playlist Sync",
       "icon": {

@@ -22,7 +22,7 @@ export const CATEGORIES = new Set([
   'discovery',
   'other',
 ]);
-export const PERMISSIONS = new Set(['none', 'network', 'library', 'history', 'favorites', 'playlists', 'downloads', 'storage', 'credentials', 'shell']);
+export const PERMISSIONS = new Set(['none', 'network', 'library', 'history', 'favorites', 'playlists', 'downloads', 'storage', 'credentials', 'shell', 'playback', 'queue', 'discord-presence']);
 const isPermission = (permission) => PERMISSIONS.has(permission) || /^network:[a-z0-9.*,-]+$/.test(permission);
 export const PLUGIN_ID = /^(?:nuclear|sonarium)-plugin-[a-z0-9][a-z0-9-]*$/;
 export const VERSION = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;

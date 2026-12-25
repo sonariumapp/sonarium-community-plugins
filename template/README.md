@@ -7,7 +7,8 @@ Describe what the plugin does, which providers it registers, and any settings.
 The template starts with `["none"]` (default-deny). Declare only what the
 plugin uses: `network` or a scoped `network:host.example,*.host.example` for
 `api.Http.fetch`, plus any domain grants it needs (`library`, `history`,
-`favorites`, `playlists`, `downloads`, `storage`, `credentials`, `shell`).
+`favorites`, `playlists`, `downloads`, `storage`, `credentials`, `shell`,
+`playback`, `queue`, `discord-presence`).
 
 ## development
 
