@@ -16,6 +16,7 @@ import {
 } from './activity';
 import {
   describeDiscordEndpoint,
+  discordHostStatusText,
   getDiscordPresenceHost,
   isDiscordPresenceOwnershipError,
   parseDiscordPresenceStatus,
@@ -248,10 +249,15 @@ export const createMobileRpcPlugin = (
   options: MobileRpcOptions = {},
 ): NuclearPlugin => {
   const now = options.now ?? (() => Date.now());
+  const setTimer =
+    options.setTimer ?? ((fn: () => void, ms: number) => setTimeout(fn, ms));
+  const clearTimer =
+    options.clearTimer ??
+    ((id: unknown) => clearTimeout(id as ReturnType<typeof setTimeout>));
   const providerTimers = {
     now,
-    ...(options.setTimer ? { setTimer: options.setTimer } : {}),
-    ...(options.clearTimer ? { clearTimer: options.clearTimer } : {}),
+    setTimer,
+    clearTimer,
   };
 
   let api: NuclearPluginAPI | null = null;
@@ -287,6 +293,8 @@ export const createMobileRpcPlugin = (
   let lastSent: DiscordPresenceSnapshot | null = null;
   let lastAttempt: DiscordPresenceSnapshot | null = null;
   let lastAttemptAt = 0;
+  let retryTimer: unknown = null;
+  let retryTimerPending = false;
 
   let observedPlayback: {
     status: string;
@@ -472,6 +480,10 @@ export const createMobileRpcPlugin = (
     if (!hostAvailable) {
       return unavailableStatusText(hostStatus);
     }
+    const hostText = discordHostStatusText(hostStatus);
+    if (hostText && phase !== 'active' && phase !== 'paused') {
+      return hostText;
+    }
     if (phase === 'error' && lastError) {
       return `${STATUS_ERROR_PREFIX}${lastError}`;
     }
@@ -518,6 +530,37 @@ export const createMobileRpcPlugin = (
       })
       .catch(() => undefined);
     return publishChain;
+  };
+
+  const clearRetryTimer = (): void => {
+    if (retryTimerPending) {
+      try {
+        clearTimer(retryTimer);
+      } catch {
+        // Best-effort timer cleanup.
+      }
+      retryTimer = null;
+      retryTimerPending = false;
+    }
+  };
+
+  const scheduleRetryTimer = (): void => {
+    if (retryTimerPending || !active || !settingOn || !host || !hostAvailable) {
+      return;
+    }
+    if (!lastAttempt) {
+      return;
+    }
+    const delay = Math.max(0, lastAttemptAt + RETRY_INTERVAL_MS - now());
+    retryTimerPending = true;
+    retryTimer = setTimer(() => {
+      retryTimer = null;
+      retryTimerPending = false;
+      if (!active || !settingOn || !host || !hostAvailable || !lastAttempt) {
+        return;
+      }
+      void requestSync();
+    }, delay);
   };
 
   const readHostStatus = async (): Promise<void> => {
@@ -684,6 +727,7 @@ export const createMobileRpcPlugin = (
       if (run !== lifecycle) {
         return;
       }
+      clearRetryTimer();
       presenceWritten = false;
       lastSent = null;
       lastAttempt = null;
@@ -695,6 +739,7 @@ export const createMobileRpcPlugin = (
         return;
       }
       if (isDiscordPresenceOwnershipError(error)) {
+        clearRetryTimer();
         presenceWritten = false;
         lastSent = null;
         lastAttempt = null;
@@ -818,14 +863,20 @@ export const createMobileRpcPlugin = (
       isSamePresence(snapshot, lastAttempt) &&
       nowMs - lastAttemptAt < RETRY_INTERVAL_MS
     ) {
+      scheduleRetryTimer();
       return;
     }
+    clearRetryTimer();
     lastAttempt = snapshot;
     lastAttemptAt = nowMs;
     try {
       await currentHost.setNowPlaying(snapshot);
       if (run !== lifecycle) {
         return;
+      }
+      clearRetryTimer();
+      if (hostStatus && hostStatus.connected === false) {
+        hostStatus = { ...hostStatus, connected: true };
       }
       lastSent = snapshot;
       lastAttempt = null;
@@ -848,9 +899,15 @@ export const createMobileRpcPlugin = (
         }
         phase = 'waiting';
         await publishDiagnostics();
+        if (run === lifecycle) {
+          scheduleRetryTimer();
+        }
         return;
       }
       await setError(error);
+      if (run === lifecycle && active && settingOn) {
+        scheduleRetryTimer();
+      }
     }
   };
 
@@ -987,6 +1044,7 @@ export const createMobileRpcPlugin = (
     observedPlayback = null;
     lastError = '';
     phase = 'waiting';
+    clearRetryTimer();
 
     if (!(await ensureWatchers())) {
       await publishDiagnostics();
@@ -1001,6 +1059,7 @@ export const createMobileRpcPlugin = (
     sharingStarted = false;
     lifecycle += 1;
     syncRequested = false;
+    clearRetryTimer();
     const keepWatchers = providersWanted();
     if (!keepWatchers) {
       unsubscribeWatchers();
@@ -1086,6 +1145,7 @@ export const createMobileRpcPlugin = (
   };
 
   const cleanup = async (): Promise<void> => {
+    clearRetryTimer();
     if (!api && !active) {
       return;
     }
@@ -1175,6 +1235,7 @@ export const createMobileRpcPlugin = (
   };
 
   const onEnable = async (nextApi: NuclearPluginAPI): Promise<void> => {
+    clearRetryTimer();
     api = nextApi;
     active = true;
     settingOn = false;

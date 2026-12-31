@@ -11,6 +11,7 @@ export type DiscordPresenceHostStatus = {
   endpoint?: string;
   applicationId?: string;
   connected?: boolean;
+  installed?: boolean;
   signedIn?: boolean;
   enabled?: boolean;
   ownerPluginId?: string | null;
@@ -100,6 +101,10 @@ export const parseDiscordPresenceStatus = (
   if (connected !== undefined) {
     status.connected = connected;
   }
+  const installed = readBoolean(record.installed);
+  if (installed !== undefined) {
+    status.installed = installed;
+  }
   const signedIn = readBoolean(record.signedIn);
   if (signedIn !== undefined) {
     status.signedIn = signedIn;
@@ -142,6 +147,45 @@ export const unavailableStatusText = (
   return `Unavailable — ${HOST_UNSUPPORTED_MESSAGE} (${reason}).`;
 };
 
+const appendReason = (text: string, reason: string | undefined): string => {
+  const trimmed = reason?.trim().replace(/[.]+$/, '');
+  if (!trimmed || text.toLowerCase().includes(trimmed.toLowerCase())) {
+    return text;
+  }
+  return `${text.replace(/[.]+$/, '')} (${trimmed}).`;
+};
+
+/**
+ * Human-readable host readiness line when the bridge exists but Discord is
+ * not usable yet. Returns null when the host reports a ready session.
+ */
+export const discordHostStatusText = (
+  status: DiscordPresenceHostStatus | null,
+): string | null => {
+  if (!status || !status.available) {
+    return null;
+  }
+  if (status.enabled === false) {
+    return appendReason(
+      'Unavailable — Discord Rich Presence is disabled in host',
+      status.reason,
+    );
+  }
+  if (status.installed === false) {
+    return appendReason('Unavailable — Discord app is not installed', status.reason);
+  }
+  if (status.signedIn === false) {
+    return appendReason(
+      'Unavailable — Discord app is not signed in',
+      status.reason,
+    );
+  }
+  if (status.connected === false) {
+    return appendReason('Connecting — waiting for Discord', status.reason);
+  }
+  return null;
+};
+
 export const describeDiscordEndpoint = (
   hostPresent: boolean,
   status: DiscordPresenceHostStatus | null,
@@ -161,12 +205,17 @@ export const describeDiscordEndpoint = (
   if (status.applicationId) {
     parts.push(`app ${status.applicationId}`);
   }
+  if (status.installed === false) {
+    parts.push('Discord app not installed');
+  }
   if (status.connected === true) {
     parts.push('connected');
   } else if (status.connected === false) {
     parts.push('not connected');
   }
-  if (status.signedIn === false) {
+  if (status.signedIn === true) {
+    parts.push('signed in');
+  } else if (status.signedIn === false) {
     parts.push('Discord app not signed in');
   }
   if (status.enabled === false) {
@@ -174,6 +223,9 @@ export const describeDiscordEndpoint = (
   }
   if (status.ownerPluginId && status.ownerPluginId !== PLUGIN_ID) {
     parts.push(`owned by ${status.ownerPluginId}`);
+  }
+  if (status.reason) {
+    parts.push(status.reason);
   }
   return parts.join(' · ');
 };

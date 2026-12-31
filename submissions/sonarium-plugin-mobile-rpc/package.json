@@ -1,6 +1,6 @@
 {
   "name": "sonarium-plugin-mobile-rpc",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Sonarium Mobile RPC: Discord Rich Presence and Fluxer/Stoat custom status for Sonarium on Android.",
   "author": "Sonarium",
   "license": "AGPL-3.0-only",
