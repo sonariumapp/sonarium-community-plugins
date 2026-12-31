@@ -16,10 +16,9 @@ network access.
 - API domain: `api.DiscordPresence`
 - Manifest permission: `discord-presence` is required explicitly, including for
   legacy plugins; the host rejects calls from a plugin that did not declare it.
-- The plugin also declares `playback`, `queue` and `history`; those are known
-  host domains used for playback/queue reads and the optional listening
-  summary. `history` is only called through `api.History.getSummary('all', 1)`
-  while the user has **Share listening stats** enabled.
+- The plugin also declares `playback` and `queue`; those are known host
+  domains used for playback/queue reads. listening stats and history are not
+  requested or sent.
 - For Fluxer/Stoat custom status, the plugin uses `api.Http.fetch` (host
   network capability) and declares the scoped permission:
   `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat`.
@@ -57,9 +56,10 @@ type NowPlayingSnapshot = {
   artist: string;            // trimmed, 1..128 characters
   album?: string;            // trimmed, 1..128 characters; omitted when empty
   artworkUrl?: string;       // http(s) URL for Discord large_image
-  trackUrl?: string;         // http(s) URL mapped to clickable details_url
+  trackUrl?: string;         // http(s) URL mapped to clickable details_url (max 256)
+  artistUrl?: string;        // http(s) URL mapped to clickable state_url (max 256)
+  albumUrl?: string;         // http(s) URL mapped to assets.large_url (max 256)
   buttons?: DiscordPresenceButton[]; // max 2
-  listeningStats?: DiscordPresenceListeningStats;
   isPlaying: boolean;
   positionSeconds?: number;  // finite, >= 0, whole seconds in practice
   durationSeconds?: number;  // finite, > 0; omitted when unknown
@@ -91,7 +91,7 @@ already enforces this with `toPlainJsonArgs` / `toPlainJson`). The plugin
 filters/normalizes optional fields before calling `setNowPlaying`: invalid
 artwork/track URLs are omitted rather than failing the whole update, invalid or
 empty-URL buttons are dropped, labels are capped at 32 chars, URLs at 512 chars,
-and listening summaries at 64 chars.
+and link URLs at 256 chars.
 
 ## `startedAt`, timestamps and paused presence
 
@@ -115,8 +115,10 @@ state line for paused presence (for example
   (`track.artwork.items[0].url` after filtering). The host maps it to Discord
   `large_image` (resolving/storing as needed). Invalid/non-http(s) URLs are
   omitted by the plugin; the host validates and rejects invalid artwork URLs.
-- `trackUrl`: optional http(s) URL; the host maps it to the clickable
-  `details_url`. The plugin currently does not configure or send `trackUrl`.
+- `trackUrl`, `artistUrl`, `albumUrl`: optional http(s) URLs (max 256);
+  mapped to `details_url`, `state_url` and `assets.large_url`. the plugin
+  builds MusicBrainz or Discogs search links locally from track metadata and
+  points the song and album lines at the same release search page.
 - `buttons`: up to 2 `{ label, url }` entries from plugin settings; label
   trimmed/capped at 32 chars (fallback `Sonarium`), URL http(s) and <= 512
   chars, invalid entries dropped, empty URL hides the button. Host maps them to
@@ -179,11 +181,11 @@ state line for paused presence (for example
   in, SDK error, no longer available).
 - Map `isPlaying: true` to details/state with Discord timestamps; map
   `isPlaying: false` to a paused activity without timestamps and with the fixed
-  elapsed/remaining readout in the state line. Append formatted listening stats
-  to the state line when present. Map `artworkUrl`, `trackUrl` and `buttons`
+  elapsed/remaining readout in the state line. Map `artworkUrl`, `trackUrl`,
+  `artistUrl`, `albumUrl` and `buttons`
   when present and valid.
 - The plugin already coalesces natural ticks and only sends on meaningful
-  changes (track, status, seek beyond 3s, duration, artwork, buttons, stats).
+  changes (track, status, seek beyond 3s, duration, artwork, buttons, links).
   Do not rely on that for rate limiting; the host is still the authority.
 
 ### `clear()`
@@ -334,13 +336,12 @@ and are not published.
   and probes `getStatus()` until enabled.
 - On enable: calls `getStatus()`, loads all settings, subscribes to
   `api.Playback.subscribe`, `api.Queue.subscribeToCurrentItem`, the enabled
-  setting, stats/button settings, and the Fluxer/Stoat enable/token settings;
+  setting, link/button settings, and the Fluxer/Stoat enable/token settings;
   starts enabled providers (token validation + initial snapshot), does an
   immediate sync, and publishes diagnostics via plugin-scoped settings `status`,
   `endpoint`, `fluxerStatus` and `stoatStatus`.
 - Each sync builds the snapshot, optionally reads
-  `api.History.getSummary('all', 1)` for Discord (errors silently ignored),
-  applies valid artwork/buttons/listeningStats for Discord, dispatches the
+  applies valid artwork/buttons/link URLs for Discord, dispatches the
   custom-status text to active Fluxer/Stoat providers, coalesces natural ticks,
   deduplicates Discord snapshots, and retries Discord failures with a 15 second
   minimum backoff plus a scheduled retry timer while sharing is enabled (cleared

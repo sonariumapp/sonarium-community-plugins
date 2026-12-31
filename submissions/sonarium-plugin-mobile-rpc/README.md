@@ -13,7 +13,7 @@ sonarium mobile rpc is an android-only sonarium plugin (repo `sonarium-mobile-rp
 the plugin watches playback and the queue, maps the current track to a small snapshot, and sends it to independent providers:
 
 ```text
-sonarium playback/queue (+ history summary when enabled)
+sonarium playback/queue
   -> plugin worker (sonarium mobile rpc)
   -> Discord: api.DiscordPresence.setNowPlaying({...}) -> host native Social SDK
   -> Fluxer:  PATCH /v1/users/@me/settings { custom_status: { text } }
@@ -26,7 +26,7 @@ sonarium playback/queue (+ history summary when enabled)
 - **official discord and phoenix:** official Discord (`com.discord`) and official Phoenix switched inside the official client (Nitro early access, same package) use the same host Social SDK path.
 - **fluxer custom status:** opt-in, off by default. account-wide `custom_status.text` only (not rich presence), with discovery, token validation, exact previous-status restore and safe errors.
 - **stoat custom status:** opt-in, off by default. account-wide status text only (not rich presence), with previous-text restore or `StatusText` clear, throttling and safe errors.
-- **history stats and buttons:** optional compact listening summary from `api.History.getSummary('all', 1)`, plus up to two link buttons for Discord.
+- **clickable track links and buttons:** the song line and album artwork/text open the same album search page and the artist line opens the artist search page on MusicBrainz or Discogs (links built locally, no API call), plus up to two link buttons for Discord. listening stats are not shared.
 - **no orp claim:** no active public Open Rich Presence standard exists; only a pure legacy-shape helper is included for a future bridge.
 
 ## compatibility
@@ -50,7 +50,7 @@ modded Discord clients cannot be reached from a sonarium worker plugin: they run
 
 ## requirements
 
-- **android only.** sonarium android build with `api.DiscordPresence` and `discord-presence` for the Discord path; the plugin also declares `playback`, `queue` and `history`.
+- **android only.** sonarium android build with `api.DiscordPresence` and `discord-presence` for the Discord path; the plugin also declares `playback` and `queue`.
 - **discord path:** Discord for Android (`com.discord`, including official Phoenix switched in the official client) installed and signed in, plus sonarium android 1.0.9+ with the native Discord Social SDK bridge.
 - **fluxer and stoat paths:** host `api.Http.fetch` with scoped permission `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat`. these providers work independently of the Discord host capability.
 - **tokens:** only user-entered Fluxer/Stoat session tokens are used; they are powerful and stored in plugin settings as plaintext (see privacy).
@@ -86,7 +86,7 @@ on an unsupported host build the plugin still registers settings and shows diagn
 
 - **share listening activity on Discord:** toggle, off by default.
 - **Discord Rich Presence status / endpoint:** read-only diagnostics; endpoint shows host transport, application id, installed/signed-in/connection state, host `reason` while available and informational `owned by <pluginId>` when another plugin currently owns presence.
-- **share listening stats:** toggle, on by default; adds a compact history summary when available, errors ignored silently.
+- **link track pages on Discord:** `MusicBrainz` (default), `Discogs` or `Off`; builds search URLs from track metadata for the song/album/artist lines.
 - **presence button label / url:** first link button, defaults `Get Sonarium` / `https://sonariumapp.github.io/`; empty URL hides it.
 - **second presence button label / url:** optional second button, empty URL hides it.
 - **share custom status on Fluxer:** toggle, off by default (custom status only, not rich presence).
@@ -120,11 +120,10 @@ Fluxer/Stoat status fields show safe states like `Checking Fluxer session…`, `
 
 ### discord rich presence
 
-- sends `api.DiscordPresence.setNowPlaying(snapshot)` on play, pause/resume, seek, track change, duration/artwork/button/stats changes and when **share listening stats** changes.
-- snapshot fields: title, artist, optional album, `isPlaying`, `positionSeconds`, `durationSeconds`, `startedAt` while playing; `artworkUrl` only from a valid public http(s) track artwork URL; up to two `buttons` (labels ≤32 chars, http(s) URLs ≤512 chars, invalid URLs filtered, empty URL hides a button); optional `listeningStats.summary` from `api.History.getSummary('all', 1)` (first line after the colon, ≤64 chars). `trackUrl` is supported by the host contract but not configured/sent here.
+- sends `api.DiscordPresence.setNowPlaying(snapshot)` on play, pause/resume, seek, track change, duration/artwork/button/link changes.
+- snapshot fields: title, artist, optional album, `isPlaying`, `positionSeconds`, `durationSeconds`, `startedAt` while playing; `artworkUrl` only from a valid public http(s) track artwork URL; `trackUrl` (song line → album page), `albumUrl` (album art/text → same album page) and `artistUrl` (artist line → artist page), all ≤256 chars and built locally; up to two `buttons` (labels ≤32 chars, http(s) URLs ≤512 chars, invalid URLs filtered, empty URL hides a button). listening stats are not sent.
 - paused: `isPlaying: false`, `positionSeconds`, `durationSeconds`, no `startedAt`; the host renders the fixed readout.
 - stopped or no current item: `api.DiscordPresence.clear()`.
-- history errors, missing History or empty summaries are ignored silently; presence and status are unaffected.
 - natural playback ticks are coalesced/deduplicated in the plugin; the host owns rate limiting. failed sets retry on the next real state change and on a 15-second retry timer while sharing stays enabled, with the same minimum backoff; the timer is cleared on successful send, disable and unload. legacy ownership errors are informational and also retried.
 - ownership is last-writer-wins: any authorized plugin can publish and becomes `ownerPluginId`; `clear()` only clears when the caller is the current owner and is otherwise a no-op.
 
@@ -154,11 +153,10 @@ Fluxer/Stoat status fields show safe states like `Checking Fluxer session…`, `
 
 ## privacy
 
-- **discord:** no Discord token, no OAuth, no login, no `Connect()`. the Discord provider never talks to Discord directly; it calls the host's `api.DiscordPresence`, `api.Playback`, `api.Queue`, `api.History` and `api.Settings` shims. what leaves the plugin: title, artist, optional album, playback state/times, optional public http(s) artwork URL, optional button labels/URLs from settings, and optional compact history summary.
+- **discord:** no Discord token, no OAuth, no login, no `Connect()`. the Discord provider never talks to Discord directly; it calls the host's `api.DiscordPresence`, `api.Playback`, `api.Queue` and `api.Settings` shims. what leaves the plugin: title, artist, optional album, playback state/times, optional public http(s) artwork URL, optional link URLs built from track metadata, and optional button labels/URLs from settings. no listening stats or history summary.
 - **fluxer/stoat tokens:** user session tokens have full account access. only tokens you enter yourself are used; they are stored in plugin-scoped settings as plaintext (the plugin SDK has no vault yet; a host vault is future work). they are sent only to the respective service API through the host's `api.Http.fetch` with the scoped permission `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat`. tokens are never written to logs, status diagnostics, errors or Discord presence; response bodies are never logged or surfaced in status.
 - **network access:** the only network calls are through the host's `api.Http.fetch` by the Fluxer/Stoat providers (Fluxer discovery/settings and Stoat `/users/@me`); there is no raw `fetch`, `XMLHttpRequest`, `WebSocket`, or Tauri/Android bridge in the plugin. the Discord provider makes no network calls at all.
-- **history:** only `api.History.getSummary('all', 1)` is called when **share listening stats** is on; only the compact summary string (≤64 chars) is sent to Discord; errors are swallowed.
-- **settings and permissions:** plugin-scoped settings only (`plugin.sonarium-plugin-mobile-rpc.*`). declared permissions: `discord-presence`, `playback`, `queue`, `history`, and the scoped `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat`. no `storage`, `credentials`, unscoped `network` or other grants.
+- **settings and permissions:** plugin-scoped settings only (`plugin.sonarium-plugin-mobile-rpc.*`). declared permissions: `discord-presence`, `playback`, `queue`, and the scoped `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat.chat`. no `storage`, `credentials`, unscoped `network` or other grants.
 
 ## limitations
 
@@ -169,8 +167,7 @@ Fluxer/Stoat status fields show safe states like `Checking Fluxer session…`, `
 - **service behavior:** Fluxer discovery/API availability and custom-status link/blocked-text behavior are controlled by Fluxer; 401/403/429 failures are reported safely. Stoat PATCH/`remove` semantics follow the API contract; if status clearing behavior changes, restore best-effort may leave text.
 - **orp:** no active public standard exists; only a pure legacy-shape helper is provided and no ORP network support is advertised.
 - album art requires a public http(s) track artwork URL; local-file artwork and invalid URLs are omitted, with no upload.
-- listening stats depend on history availability; only the 64-char summary is sent and numeric totals are not populated.
-- `trackUrl` and more than two buttons are not configurable or sent. paused Discord readout is fixed host-generated text and does not advance.
+- more than two buttons are not configurable or sent. paused Discord readout is fixed host-generated text and does not advance. links open search pages, not guaranteed exact release/artist ids.
 - Discord ownership is last-writer-wins; another plugin can overwrite presence and clear is owner-only.
 - modded Discord clients (Aliucord, Raincord, Valenced, Unbound) are not reachable through `api.DiscordPresence`; only separate optional companion scaffolds exist in `integrations/`.
 
@@ -188,13 +185,13 @@ npm run build
 `npm run build` validates the manifest, scans source and bundle for forbidden APIs (only the host `api.Http.fetch` is allowed for provider network calls), bundles `src/index.ts` with esbuild (CommonJS, ES2022, browser platform, SDK/React external), and writes the community-plugin layout:
 
 ```text
-dist/sonarium-plugin-mobile-rpc/0.2.1/index.js
-dist/sonarium-plugin-mobile-rpc/0.2.1/plugin.zip   # package.json + index.js (+ assets/)
+dist/sonarium-plugin-mobile-rpc/0.2.2/index.js
+dist/sonarium-plugin-mobile-rpc/0.2.2/plugin.zip   # package.json + index.js (+ assets/)
 ```
 
 it prints the zip SHA-256. the zip's `package.json` has `"main": "index.js"`; the repo manifest keeps `"main": "src/index.ts"` for source builds. `dist/` is checked in like the community registry's built output so the current zip can be downloaded directly; rerun `npm run build` after changing `src/`.
 
-the tests cover metadata mapping, artwork URL filtering, button/stats normalization and settings updates, pause/resume/stop transitions, seek coalescing, missing host API and unavailable/throwing `getStatus()`, installed/signed-in/connecting host states and visible host reason, failing host calls, timer retry and backoff, legacy ownership rejection handling, cleanup on setting off/disable/unload, Fluxer discovery/PATCH/restore and 401 handling, Stoat headers/body/rate-limit coalescing/restore and 401 handling, custom-status truncation, provider toggle/cleanup behavior, no token leakage in logs/status, the ORP legacy-shape helper, and static checks that the source has no raw network or native escape hatches.
+the tests cover metadata mapping, artwork URL filtering, entity link building, button normalization and settings updates, pause/resume/stop transitions, seek coalescing, missing host API and unavailable/throwing `getStatus()`, installed/signed-in/connecting host states and visible host reason, failing host calls, timer retry and backoff, legacy ownership rejection handling, cleanup on setting off/disable/unload, Fluxer discovery/PATCH/restore and 401 handling, Stoat headers/body/rate-limit coalescing/restore and 401 handling, custom-status truncation, provider toggle/cleanup behavior, no token leakage in logs/status, the ORP legacy-shape helper, and static checks that the source has no raw network or native escape hatches.
 
 ## license
 

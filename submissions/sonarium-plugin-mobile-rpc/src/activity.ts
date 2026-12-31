@@ -1,7 +1,7 @@
 export const MAX_PRESENCE_TEXT_LENGTH = 128;
-export const MAX_LISTENING_SUMMARY_LENGTH = 64;
 export const MAX_BUTTON_LABEL_LENGTH = 32;
 export const MAX_BUTTON_URL_LENGTH = 512;
+export const MAX_FIELD_URL_LENGTH = 256;
 export const MAX_PRESENCE_BUTTONS = 2;
 export const SEEK_TOLERANCE_SECONDS = 3;
 
@@ -35,12 +35,6 @@ export type DiscordPresenceButton = {
   url: string;
 };
 
-export type DiscordPresenceListeningStats = {
-  summary?: string;
-  totalPlays?: number;
-  artistPlays?: number;
-};
-
 /** Payload accepted by the host's api.DiscordPresence.setNowPlaying(). */
 export type DiscordPresenceSnapshot = {
   title: string;
@@ -48,8 +42,9 @@ export type DiscordPresenceSnapshot = {
   album?: string;
   artworkUrl?: string;
   trackUrl?: string;
+  artistUrl?: string;
+  albumUrl?: string;
   buttons?: DiscordPresenceButton[];
-  listeningStats?: DiscordPresenceListeningStats;
   isPlaying: boolean;
   positionSeconds?: number;
   durationSeconds?: number;
@@ -151,58 +146,6 @@ export const normalizePresenceButtons = (
   return result;
 };
 
-export const normalizeListeningStats = (
-  stats: DiscordPresenceListeningStats | null | undefined,
-): DiscordPresenceListeningStats | undefined => {
-  if (!stats || typeof stats !== 'object') {
-    return undefined;
-  }
-  const summary = clampText(
-    text(stats.summary).replace(/\s+/g, ' '),
-    MAX_LISTENING_SUMMARY_LENGTH,
-  );
-  const totalPlays = nonNegativeInteger(stats.totalPlays);
-  const artistPlays = nonNegativeInteger(stats.artistPlays);
-  if (!summary && totalPlays === undefined && artistPlays === undefined) {
-    return undefined;
-  }
-  return {
-    ...(summary ? { summary } : {}),
-    ...(totalPlays !== undefined ? { totalPlays } : {}),
-    ...(artistPlays !== undefined ? { artistPlays } : {}),
-  };
-};
-
-/**
- * Extracts a compact single-line summary from api.History.getSummary():
- * the first non-empty line after its first colon, or the whole first line when
- * there is no colon. Clamped to Discord's 64-character state-line budget.
- */
-export const formatListeningSummary = (raw: unknown): string | undefined => {
-  if (typeof raw !== 'string') {
-    return undefined;
-  }
-  const firstLine = raw
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .find((line) => line.length > 0);
-  if (!firstLine) {
-    return undefined;
-  }
-  const colon = firstLine.indexOf(':');
-  const afterColon = colon >= 0 ? firstLine.slice(colon + 1) : firstLine;
-  const compact = afterColon
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^[•·\-–—]\s*/, '')
-    .replace(/[.;,]+$/, '')
-    .trim();
-  if (!compact) {
-    return undefined;
-  }
-  return clampText(compact, MAX_LISTENING_SUMMARY_LENGTH);
-};
-
 /**
  * Maps a Sonarium track and playback state to the semantic presence payload.
  * Returns null when nothing should be shown (stopped or no current track).
@@ -212,8 +155,9 @@ export const buildNowPlayingSnapshot = (input: {
   playback?: PlaybackSnapshot | null;
   nowSeconds?: number;
   buttons?: ReadonlyArray<{ label?: unknown; url?: unknown }> | null;
-  listeningStats?: DiscordPresenceListeningStats | null;
   trackUrl?: string;
+  artistUrl?: string;
+  albumUrl?: string;
 }): DiscordPresenceSnapshot | null => {
   const { track, playback } = input;
   if (!track) {
@@ -248,9 +192,10 @@ export const buildNowPlayingSnapshot = (input: {
       : Math.floor(Date.now() / 1000);
 
   const artworkUrl = pickTrackArtworkUrl(track);
-  const trackUrl = validHttpUrl(input.trackUrl);
+  const trackUrl = validHttpUrl(input.trackUrl, MAX_FIELD_URL_LENGTH);
+  const artistUrl = validHttpUrl(input.artistUrl, MAX_FIELD_URL_LENGTH);
+  const albumUrl = validHttpUrl(input.albumUrl, MAX_FIELD_URL_LENGTH);
   const buttons = normalizePresenceButtons(input.buttons);
-  const listeningStats = normalizeListeningStats(input.listeningStats);
 
   return {
     title,
@@ -258,8 +203,9 @@ export const buildNowPlayingSnapshot = (input: {
     ...(album ? { album } : {}),
     ...(artworkUrl ? { artworkUrl } : {}),
     ...(trackUrl ? { trackUrl } : {}),
+    ...(artistUrl ? { artistUrl } : {}),
+    ...(albumUrl ? { albumUrl } : {}),
     ...(buttons.length > 0 ? { buttons } : {}),
-    ...(listeningStats ? { listeningStats } : {}),
     isPlaying,
     positionSeconds,
     ...(durationSeconds !== undefined ? { durationSeconds } : {}),
@@ -282,14 +228,6 @@ const sameButtons = (
   );
 };
 
-const sameListeningStats = (
-  a: DiscordPresenceListeningStats | undefined,
-  b: DiscordPresenceListeningStats | undefined,
-): boolean =>
-  (a?.summary ?? '') === (b?.summary ?? '') &&
-  (a?.totalPlays ?? null) === (b?.totalPlays ?? null) &&
-  (a?.artistPlays ?? null) === (b?.artistPlays ?? null);
-
 /**
  * True when two snapshots describe the same Discord presence. Natural playback
  * ticks move the playhead but keep startedAt stable, so they do not count as a
@@ -306,8 +244,9 @@ export const isSamePresence = (
     (a.album ?? '') !== (b.album ?? '') ||
     (a.artworkUrl ?? '') !== (b.artworkUrl ?? '') ||
     (a.trackUrl ?? '') !== (b.trackUrl ?? '') ||
+    (a.artistUrl ?? '') !== (b.artistUrl ?? '') ||
+    (a.albumUrl ?? '') !== (b.albumUrl ?? '') ||
     !sameButtons(a.buttons, b.buttons) ||
-    !sameListeningStats(a.listeningStats, b.listeningStats) ||
     a.isPlaying !== b.isPlaying ||
     (a.durationSeconds ?? 0) !== (b.durationSeconds ?? 0)
   ) {

@@ -8,10 +8,8 @@ import type {
 
 import {
   buildNowPlayingSnapshot,
-  formatListeningSummary,
   isSamePresence,
   SEEK_TOLERANCE_SECONDS,
-  type DiscordPresenceListeningStats,
   type DiscordPresenceSnapshot,
 } from './activity';
 import {
@@ -26,6 +24,12 @@ import {
   type DiscordPresenceHostStatus,
 } from './discord';
 import {
+  buildPresenceLinks,
+  normalizePresenceLinkService,
+  PRESENCE_LINK_SERVICES,
+  type PresenceLinkService,
+} from './links';
+import {
   createFluxerProvider,
   createStoatProvider,
   type HttpFetch,
@@ -38,11 +42,11 @@ export type { OrpMusicPresence, OrpMusicPresenceOptions } from './orp';
 export const SETTING_ENABLED = 'enabled';
 export const SETTING_STATUS = 'status';
 export const SETTING_ENDPOINT = 'endpoint';
-export const SETTING_SHARE_STATS = 'shareStats';
 export const SETTING_BUTTON_LABEL = 'buttonLabel';
 export const SETTING_BUTTON_URL = 'buttonUrl';
 export const SETTING_BUTTON2_LABEL = 'button2Label';
 export const SETTING_BUTTON2_URL = 'button2Url';
+export const SETTING_LINK_SERVICE = 'linkService';
 export const SETTING_FLUXER_ENABLED = 'fluxerEnabled';
 export const SETTING_FLUXER_TOKEN = 'fluxerToken';
 export const SETTING_FLUXER_STATUS = 'fluxerStatus';
@@ -101,16 +105,6 @@ export const SETTINGS: SettingDefinition[] = [
     widget: { type: 'info' },
   },
   {
-    id: SETTING_SHARE_STATS,
-    title: 'Share listening stats',
-    description:
-      'Adds a short summary from Sonarium History to the Discord presence when available. Errors are ignored silently.',
-    category: 'plugins',
-    kind: 'boolean',
-    default: true,
-    widget: { type: 'toggle' },
-  },
-  {
     id: SETTING_BUTTON_LABEL,
     title: 'Presence button label',
     description:
@@ -153,6 +147,25 @@ export const SETTINGS: SettingDefinition[] = [
     default: '',
     maxLength: 512,
     widget: { type: 'text', placeholder: 'https://… (optional)' },
+  },
+  {
+    id: SETTING_LINK_SERVICE,
+    title: 'Link track pages on Discord',
+    description:
+      'Makes the song title and album artwork/text open the same album search page and the artist line open the artist search page. MusicBrainz or Discogs search URLs are built from track metadata with no API key or extra network request; links open in your browser when clicked.',
+    category: 'plugins',
+    kind: 'enum',
+    options: PRESENCE_LINK_SERVICES.map((value) => ({
+      value,
+      label:
+        value === 'musicbrainz'
+          ? 'MusicBrainz'
+          : value === 'discogs'
+            ? 'Discogs'
+            : 'Off',
+    })),
+    default: 'musicbrainz',
+    widget: { type: 'select' },
   },
   {
     id: SETTING_FLUXER_ENABLED,
@@ -271,7 +284,7 @@ export const createMobileRpcPlugin = (
   let sharingStarted = false;
   let phase: Phase = 'off';
   let lastError = '';
-  let shareStatsOn = true;
+  let linkService: PresenceLinkService = 'musicbrainz';
   let buttonLabel = DEFAULT_BUTTON_LABEL;
   let buttonUrl = DEFAULT_BUTTON_URL;
   let button2Label = '';
@@ -325,7 +338,7 @@ export const createMobileRpcPlugin = (
   };
 
   const resetConfigSettings = (): void => {
-    shareStatsOn = true;
+    linkService = 'musicbrainz';
     buttonLabel = DEFAULT_BUTTON_LABEL;
     buttonUrl = DEFAULT_BUTTON_URL;
     button2Label = '';
@@ -442,36 +455,6 @@ export const createMobileRpcPlugin = (
     { label: buttonLabel, url: buttonUrl },
     { label: button2Label, url: button2Url },
   ];
-
-  type HistorySummaryHost = {
-    getSummary?: (period: string, limit?: number) => Promise<unknown>;
-  };
-
-  /**
-   * Reads and compacts the History summary for presence stats. Every error,
-   * missing API or empty result is treated as "no stats" and never affects the
-   * status line or retry logic.
-   */
-  const readListeningStats = async (
-    currentApi: NuclearPluginAPI,
-  ): Promise<DiscordPresenceListeningStats | undefined> => {
-    if (!shareStatsOn) {
-      return undefined;
-    }
-    try {
-      const history = (
-        currentApi as unknown as { History?: HistorySummaryHost }
-      ).History;
-      if (!history || typeof history.getSummary !== 'function') {
-        return undefined;
-      }
-      const raw = await history.getSummary('all', 1);
-      const summary = formatListeningSummary(raw);
-      return summary ? { summary } : undefined;
-    } catch {
-      return undefined;
-    }
-  };
 
   const computeStatusText = (): string => {
     if (!hostPresent) {
@@ -820,9 +803,7 @@ export const createMobileRpcPlugin = (
       }
       return;
     }
-    const listeningStats = discordNow
-      ? await readListeningStats(currentApi)
-      : undefined;
+    const links = buildPresenceLinks(currentItem?.track, linkService);
     if (run !== lifecycle || !active) {
       return;
     }
@@ -831,7 +812,7 @@ export const createMobileRpcPlugin = (
       playback,
       nowSeconds,
       buttons: currentButtons(),
-      listeningStats,
+      ...links,
     });
     if (!snapshot) {
       notifyProviders(null);
@@ -1107,8 +1088,8 @@ export const createMobileRpcPlugin = (
   };
 
   const applyConfigSetting = (id: string, value: unknown): void => {
-    if (id === SETTING_SHARE_STATS) {
-      shareStatsOn = value === true;
+    if (id === SETTING_LINK_SERVICE) {
+      linkService = normalizePresenceLinkService(value);
     } else if (id === SETTING_BUTTON_LABEL) {
       buttonLabel = typeof value === 'string' ? value : '';
     } else if (id === SETTING_BUTTON_URL) {
@@ -1281,7 +1262,9 @@ export const createMobileRpcPlugin = (
       return;
     }
     settingOn = enabled;
-    shareStatsOn = await readBooleanSetting(nextApi, SETTING_SHARE_STATS, true);
+    linkService = normalizePresenceLinkService(
+      await readStringSetting(nextApi, SETTING_LINK_SERVICE, 'musicbrainz'),
+    );
     buttonLabel = await readStringSetting(
       nextApi,
       SETTING_BUTTON_LABEL,
@@ -1338,7 +1321,7 @@ export const createMobileRpcPlugin = (
       );
     });
     for (const id of [
-      SETTING_SHARE_STATS,
+      SETTING_LINK_SERVICE,
       SETTING_BUTTON_LABEL,
       SETTING_BUTTON_URL,
       SETTING_BUTTON2_LABEL,

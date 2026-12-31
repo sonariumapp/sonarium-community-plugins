@@ -16,7 +16,7 @@ API names, versions and licenses upstream before building or shipping anything.
 
 | provider | capability | transport / credential | notes |
 | --- | --- | --- | --- |
-| **Discord Rich Presence** | Rich Presence / activity with artwork, buttons, clickable track link (contract), listening stats | Host `api.DiscordPresence` → Android Discord Social SDK 1.10+ unauthenticated; no token/OAuth | Official `com.discord` only; native Binder bridge ships in Sonarium Android 1.0.9+. Host app id from Preferences → Integrations |
+| **Discord Rich Presence** | Rich Presence / activity with artwork, buttons, clickable song/album/artist links | Host `api.DiscordPresence` → Android Discord Social SDK 1.10+ unauthenticated; no token/OAuth | Official `com.discord` only; native Binder bridge ships in Sonarium Android 1.0.9+. Host app id from Preferences → Integrations |
 | **Fluxer** | **custom status only** (not Rich Presence) | Host `api.Http.fetch`; user session token starts `flx_`, raw `Authorization`; discovery `.well-known/fluxer` → `api_public`, fallback `https://fluxer.com/api`; `GET/PATCH /v1/users/@me/settings` with `{ custom_status: { text } }` | 128 chars max; no artwork/buttons/links/stats/timer; restores exact original `custom_status`/null; 20 settings updates/10s coalesced. Off by default |
 | **Stoat** (formerly Revolt) | **custom status only** (not Rich Presence) | Host `api.Http.fetch`; user session token header `X-Session-Token`; `GET/PATCH https://api.stoat.chat/users/@me` with `{ status: { text } }` (no `presence`) | 128 chars max; restores prior text or `{ remove: ["StatusText"] }`; PATCH throttled (2/10s, 5s min spacing) coalesced. Off by default |
 | **ORP** (Open Rich Presence Protocol) | not supported as a network provider | No active public standard; old 2019 README idea + 2021 GraphQL prototype (`orp:music` `MusicPresence`) | Pure `toOrpMusicPresence` mapping helper only for a future bridge; see [docs/OPEN_RICH_PRESENCE.md](./docs/OPEN_RICH_PRESENCE.md). Do not advertise full ORP support |
@@ -70,7 +70,7 @@ with scoped `network:fluxer.com,*.fluxer.com,fluxer.app,api.fluxer.app,api.stoat
 
 1. **Discord path (Android only):** a Sonarium Android build exposing
    `api.DiscordPresence` with `getStatus`, `setNowPlaying`, `clear`, guarded by
-   `discord-presence` (plus `playback`, `queue`, `history`), backed by the
+   `discord-presence` (plus `playback`, `queue`), backed by the
    Discord Social SDK 1.10+ unauthenticated Rich Presence against official
    `com.discord` through the local Binder handshake (Sonarium Android 1.0.9+).
    `getStatus()` also reports `installed`, `signedIn`, `connected`, `enabled`,
