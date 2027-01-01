@@ -69,7 +69,7 @@ export const STATUS_DISABLED = 'Off — plugin is disabled.';
 export const STATUS_WAITING = 'Ready — waiting for playback.';
 export const STATUS_ACTIVE = 'Active — sharing playback on Discord.';
 export const STATUS_PAUSED =
-  'Paused — showing a fixed elapsed/remaining time.';
+  'Paused — presence kept without timers.';
 export const STATUS_ERROR_PREFIX = 'Error — ';
 export const RETRY_INTERVAL_MS = 15_000;
 

@@ -78,7 +78,7 @@ on an unsupported host build the plugin still registers settings and shows diagn
 
 1. install and enable **Sonarium Mobile RPC** from the sonarium plugin store (once the host capability and registry entry exist) or load this folder with the android dev plugin flow.
 2. open sonarium settings under **plugins** and configure the fields listed in [settings](#settings).
-3. for Discord rich presence, turn **share listening activity on Discord** on and play. status moves between `Ready — waiting for playback.`, `Active — sharing playback on Discord.` and `Paused — showing a fixed elapsed/remaining time.`.
+3. for Discord rich presence, turn **share listening activity on Discord** on and play. status moves between `Ready — waiting for playback.`, `Active — sharing playback on Discord.` and `Paused — presence kept without timers.`.
 4. for Fluxer or Stoat, paste your user session token, turn that provider on and play. the provider snapshots the current account status once per session, sets `🎧 {title} — {artist}` while playing or `⏸ {title} — {artist}` while paused (Unicode-safe, max 128 chars), and restores the previous status on playback stop, provider disable, or plugin disable/unload.
 5. change the Discord application id in sonarium **Preferences → Integrations** (`integrations.discord.applicationId`). the plugin does not create or override it.
 
@@ -108,7 +108,7 @@ on an unsupported host build the plugin still registers settings and shows diagn
 | `Off — enable above to share listening activity on Discord.` | host supports it, toggle is off. |
 | `Ready — waiting for playback.` | enabled, nothing is currently being shared. |
 | `Active — sharing playback on Discord.` | a playing snapshot was accepted by the host. |
-| `Paused — showing a fixed elapsed/remaining time.` | a paused snapshot was accepted; the host renders a fixed elapsed/remaining readout in the Discord state line. |
+| `Paused — presence kept without timers.` | a paused snapshot was accepted; the host sends no timestamps and keeps the state line as the artist only. |
 | `Error — <message>` | the host rejected a call; shown until the next success. legacy `discord-presence-owned` rejections are informational and never shown as errors. |
 | `Off — plugin is disabled.` | the plugin was disabled or unloaded. |
 
@@ -167,7 +167,7 @@ Fluxer/Stoat status fields show safe states like `Checking Fluxer session…`, `
 - **service behavior:** Fluxer discovery/API availability and custom-status link/blocked-text behavior are controlled by Fluxer; 401/403/429 failures are reported safely. Stoat PATCH/`remove` semantics follow the API contract; if status clearing behavior changes, restore best-effort may leave text.
 - **orp:** no active public standard exists; only a pure legacy-shape helper is provided and no ORP network support is advertised.
 - album art requires a public http(s) track artwork URL; local-file artwork and invalid URLs are omitted, with no upload.
-- more than two buttons are not configurable or sent. paused Discord readout is fixed host-generated text and does not advance. links open search pages, not guaranteed exact release/artist ids.
+- more than two buttons are not configurable or sent. paused Discord presence shows the artist without a Paused label or timer. links open search pages, not guaranteed exact release/artist ids.
 - Discord ownership is last-writer-wins; another plugin can overwrite presence and clear is owner-only.
 - modded Discord clients (Aliucord, Raincord, Valenced, Unbound) are not reachable through `api.DiscordPresence`; only separate optional companion scaffolds exist in `integrations/`.
 

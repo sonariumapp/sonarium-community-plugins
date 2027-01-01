@@ -97,11 +97,9 @@ from `positionSeconds` with its own clock, but must not accept a future
 `startedAt`. The plugin never sends a future timestamp.
 
 When `isPlaying` is false, the plugin omits `startedAt` and still sends
-`positionSeconds` and `durationSeconds`. Because Discord timestamps advance on
-their own, the host renders a **fixed** elapsed/remaining readout in the Discord
-state line for paused presence (for example
-`Artist · Paused · 1:23 / 3:45`). The plugin's status text reflects this:
-`Paused — showing a fixed elapsed/remaining time.`
+`positionSeconds` and `durationSeconds`. The host sends no timestamps and keeps
+the Discord state line as the artist name only; it does not show "Paused" or a
+timer while paused.
 
 ## extended snapshot fields
 
