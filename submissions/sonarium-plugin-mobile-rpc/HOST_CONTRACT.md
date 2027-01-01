@@ -45,12 +45,6 @@ type DiscordPresenceButton = {
   url: string;               // http(s), <= 512 characters
 };
 
-type DiscordPresenceListeningStats = {
-  summary?: string;          // compact text, <= 64 characters
-  totalPlays?: number;       // optional non-negative integer
-  artistPlays?: number;      // optional non-negative integer
-};
-
 type NowPlayingSnapshot = {
   title: string;             // trimmed, 1..128 characters
   artist: string;            // trimmed, 1..128 characters
@@ -123,13 +117,6 @@ state line for paused presence (for example
   trimmed/capped at 32 chars (fallback `Sonarium`), URL http(s) and <= 512
   chars, invalid entries dropped, empty URL hides the button. Host maps them to
   Discord buttons and must reject invalid button input.
-- `listeningStats`: optional object. The plugin sends `summary` derived from
-  `api.History.getSummary('all', 1)` (first non-empty line after the first
-  colon, whitespace collapsed, max 64 chars) when **Share listening stats** is
-  enabled. The host appends the formatted stats to the Discord state line,
-  keeping `summary` to <= 64 chars; `totalPlays` / `artistPlays` are accepted by
-  the contract but the plugin does not populate them. History errors/missing
-  API/empty summaries are ignored silently by the plugin.
 
 ## Discord method semantics
 
@@ -264,7 +251,7 @@ the Discord host capability is missing/unavailable.
   `{ status: { text } }` without `presence`; throttle to at most one PATCH per
   5 seconds (2 PATCH/10s limit).
 - **Text:** `🎧 {title} — {artist}` playing, `⏸ {title} — {artist}` paused,
-  Unicode-safe truncation to 128 chars; no artwork/buttons/URLs/stats/timer.
+  Unicode-safe truncation to 128 chars; no artwork/buttons/URLs/timer.
 - **Errors/privacy:** map HTTP 401/403/429 to safe status text with the status
   code only; never include tokens or response bodies in status or logs. Tokens
   are stored in plaintext plugin settings for now; recommend a host vault in
@@ -340,8 +327,7 @@ and are not published.
   starts enabled providers (token validation + initial snapshot), does an
   immediate sync, and publishes diagnostics via plugin-scoped settings `status`,
   `endpoint`, `fluxerStatus` and `stoatStatus`.
-- Each sync builds the snapshot, optionally reads
-  applies valid artwork/buttons/link URLs for Discord, dispatches the
+- Each sync builds the snapshot, applies valid artwork/buttons/link URLs for Discord, dispatches the
   custom-status text to active Fluxer/Stoat providers, coalesces natural ticks,
   deduplicates Discord snapshots, and retries Discord failures with a 15 second
   minimum backoff plus a scheduled retry timer while sharing is enabled (cleared
